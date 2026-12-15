@@ -4,6 +4,8 @@ Two complete issues for `writing-jira-issues` — one Bug, one Story. Each shows
 
 The domain is invented. Copy the shape, not the content.
 
+The product in Example 1 has an English UI. The users of the product in Example 2 see Dutch, so its labels, actions and messages follow *UI language* in `SKILL.md`.
+
 ---
 
 ## Example 1 — Bug
@@ -93,7 +95,9 @@ Summary · Steps to reproduce · Expected · Actual · Impact · Acceptance crit
 
 ## Example 2 — Story
 
-A backend rule change. No UI, so no Mockup and no Copy & i18n. All open questions were answered while drafting, so there is no Open questions section.
+A backend rule change. No UI change, so no Mockup and no Copy & i18n. All open questions were answered while drafting, so there is no Open questions section.
+
+The Dutch and English texts both come from the product's translation files, so none is marked *(to review)*.
 
 ### Full draft (attached as `ABC-2345.md`)
 
@@ -110,13 +114,13 @@ when an address could belong to only one account. Accounts can now share people,
 blocks a case the product is meant to support.
 
 The rest of the product already treats an address as reusable. A person can be added to a second
-account through the admin import, and the login page resolves one address to several accounts.
-Only the invitation path still refuses.
+account through **Import members** (**Leden importeren**), and the login page resolves one address
+to several accounts. Only the invitation path still refuses.
 
 ## Current behaviour
 
 1. Sending an invitation to an address that already exists is rejected with
-   "This email address is already in use."
+   "This email address is already in use." ("Dit e-mailadres is al in gebruik.")
 2. The rejection happens whether the existing account is the one inviting or a different one.
 3. The administrator has no way to complete the invitation. They ask the person to sign up with a
    second address.
@@ -132,6 +136,7 @@ Only the invitation path still refuses.
    duplicate invitations.
 5. Accepting an invitation never merges profiles. The person gains membership of a second account
    and nothing else.
+6. **Import members** keeps adding existing people to the account. Nothing changes there.
 
 ### Worked examples
 
@@ -152,6 +157,7 @@ Only the invitation path still refuses.
 4. Inviting an address with a pending invitation on the inviting account is rejected.
 5. Inviting an address that does not exist behaves exactly as it does today.
 6. Accepting an invitation does not alter the person's name, password or settings.
+7. **Import members** adds a person who already has an account elsewhere, as it does today.
 
 ## Solution
 
@@ -172,3 +178,12 @@ Only the invitation path still refuses.
 ### Issue body
 
 User story · the **first paragraph** of Background/context · Current behaviour · Intended behaviour · Worked examples · Acceptance criteria. The second background paragraph, **Solution** and **Out of scope** stay in the attachment.
+
+One line differs from the draft. The draft introduces **Import members** in the second background paragraph, which the body leaves out. In the body its first mention is point 6 of Intended behaviour, so the translation is added there:
+
+```markdown
+6. **Import members** (**Leden importeren**) keeps adding existing people to the account. Nothing
+   changes there.
+```
+
+Acceptance criterion 7 is a later mention, so it stays **Import members**. The message has its first mention in point 1 of Current behaviour in both files, so those lines are the same. The worked examples and criterion 3 quote only its English text.

@@ -179,7 +179,7 @@ to several accounts. Only the invitation path still refuses.
 
 User story · the **first paragraph** of Background/context · Current behaviour · Intended behaviour · Worked examples · Acceptance criteria. The second background paragraph, **Solution** and **Out of scope** stay in the attachment.
 
-One line differs from the draft. The draft introduces **Import members** in the second background paragraph, which the body leaves out. In the body its first mention is point 6 of Intended behaviour, so the translation is added there:
+One line differs from the draft. The draft introduces **Import members** in the second background paragraph, which the body leaves out. In the body its first mention is point 6 of Intended behaviour, so the Dutch text is added there:
 
 ```markdown
 6. **Import members** (**Leden importeren**) keeps adding existing people to the account. Nothing

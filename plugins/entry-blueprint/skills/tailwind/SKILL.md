@@ -62,6 +62,9 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
   tokens.** Every theme variable is also a custom property (`--color-accent` →
   `bg-accent`, `var(--color-accent)`), which is how hand-written CSS and
   utilities stay on the same values.
+- **Tailwind emits only the theme variables it sees used.** A token read only
+  with `var()` from a component stylesheet that is compiled separately can be
+  missing from the output: declare such tokens in `@theme static`.
 - **In a migration, tokens mirror the existing design — they do not redesign
   it.** A token takes its value from the existing token it replaces, and the
   breakpoints are the project's existing ones.
@@ -80,9 +83,15 @@ Only inside the scope the user defined; outside it the previous stack stays as
 it is.
 
 - **Everything Tailwind emits is inside a cascade layer; an existing global
-  stylesheet and a component library's own styles usually are not.** Unlayered
-  rules win over layered ones regardless of specificity, so a utility on an
-  element those rules also target will lose. Put utilities on elements you own.
+  stylesheet and a component library's own styles usually are not.** For a
+  property both set, the unlayered rule wins regardless of specificity, so a
+  utility on an element those rules also target will lose.
+- **Utilities are global, so check for name collisions before the first one
+  ships.** An existing class such as `.hidden` or `.container` on a screen
+  outside the scope gains Tailwind's declarations as soon as that utility is
+  generated. Where names collide, import Tailwind with a prefix
+  (`@import "tailwindcss" prefix(tw)`) and limit detection to the migrated
+  folders (`source(none)` plus `@source`). Put utilities on elements you own.
 - **A third-party component gets no utilities on its internals.** Its host
   element may take placement utilities only (margin, flex or grid placement,
   width).

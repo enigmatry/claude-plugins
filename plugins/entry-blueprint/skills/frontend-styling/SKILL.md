@@ -1,6 +1,6 @@
 ---
 name: frontend-styling
-description: How markup and stylesheets are built at Enigmatry, whatever the project's stack — staying on the stack the project already uses, semantic markup, design tokens instead of literals, class naming, selectors and the cascade, mobile-first layout, third-party styles — plus the rules for native CSS in a project that uses it. Use this when writing or reviewing any .html template or stylesheet. What is specific to one technology lives in its own skill — tailwind, scss, angular-material; what the markup must achieve for users — contrast, keyboard, labels, reflow — in a11y.
+description: How markup and stylesheets are built at Enigmatry, whatever the project's stack — staying on the stack the project already uses, semantic markup, design tokens instead of literals, class naming, selectors and the cascade, mobile-first layout, third-party styles — plus the rules for native CSS in a project that uses it. Use this when writing or reviewing any .html template or stylesheet. What is specific to one stylesheet language, utility framework or component library lives in that technology's own skill; what the markup must achieve for users — contrast, keyboard, labels, reflow — in a11y.
 ---
 
 # Front-End Styling
@@ -11,8 +11,8 @@ description: How markup and stylesheets are built at Enigmatry, whatever the pro
 
 This file is technology-neutral. What is true only because of one stylesheet
 language, utility framework or component library lives in that technology's
-skill — `scss`, `tailwind`, `angular-material` — each of which builds on this
-file. This file describes none of them.
+own skill, which builds on this file. This file names and describes none of
+them.
 
 ## The project's stack decides
 
@@ -23,18 +23,21 @@ existing stylesheets and templates, not from preference.
 
 - A project whose stylesheets are SCSS gets SCSS — never a native `.css` file
   beside them.
-- A project without Tailwind gets no utility classes and no Tailwind install.
+- A project without a utility framework does not get one — nor classes written
+  to imitate one. The utility classes its own stack already ships stay in use.
 - A project built on a component library gets that library's components for
   new screens too — never a hand-built native equivalent beside them.
-- A project already on native CSS, Tailwind or native elements keeps to those.
+- A project already on native CSS, a utility framework or native elements
+  keeps to those.
 
 **Changing any part of the stack is a migration, and a migration happens only
 when the user explicitly asks for it and defines its scope** — which screens,
 components or files. Outside that scope the old stack still rules; inside it,
 follow the target technology's skill and migrate each unit whole. Never start,
 widen or continue a migration as a side effect of another change, and never
-propose one in place of the work that was asked for. A repo's own notes may
-record a standing scope; without one, ask.
+propose one in place of the work that was asked for. Asked to migrate without
+a scope? Ask for it — a scope written in the repo's notes counts only when the
+user points to it.
 
 ## Where a style goes
 
@@ -43,8 +46,8 @@ Take the first that the project's stack offers:
 1. **An element, attribute or component that already does it** — a native
    element (`<button>`, `<details>`, `hidden`, `disabled`) or the project's
    component for the job. No style at all.
-2. **A utility class in the template** — only where the project uses a utility
-   framework (`tailwind`).
+2. **A utility class in the template** — one the project's stack already
+   provides.
 3. **A rule in the component's stylesheet** — the component's own look, and
    what utilities cannot say readably.
 4. **A rule in the global styles** — an element default, a token, a shared
@@ -60,7 +63,9 @@ Take the first that the project's stack offers:
   exists. Grouping siblings that have no semantic parent (label, input, error)
   is fine.
 - **No inline `style="…"`** and no script that sets `element.style`. State is a
-  class or an attribute the stylesheet reads.
+  class the stylesheet reads. Where the project's utility framework styles
+  from a native or ARIA attribute through its variants, that attribute is the
+  state — hand-written stylesheets still select by class.
 - **No computation in a template.** A property read, a reactive read or a
   form-state query is fine; an operator, a chain, or a call into your own
   component code belongs in the component — a template-invoked function re-runs
@@ -79,8 +84,8 @@ Take the first that the project's stack offers:
 - `rem` for type and spacing that must scale with user font size; `px` only for
   hairlines and things that must not scale.
 - **Zero *length* takes no unit** (`margin: 0`) — a `<time>` always needs one
-  (`transition-duration: 0s`).
-- **Modern colour syntax**: `rgb(0 0 0 / 50%)`, no named colours. Numeric
+  (`transition-duration: 0s`). Precision to 2 decimals.
+- **Modern colour syntax**: `rgb(0 0 0 / 50%)`, short hex, no named colours. Numeric
   `font-weight` (`600`, not `semibold`).
 - `currentColor` for icon fills and strokes.
 - **No hand-written vendor prefixes** — the build adds them.
@@ -162,7 +167,8 @@ preprocessor.
 | a preprocessor variable | a custom property, read with `var(--name)` |
 | preprocessor nesting | native nesting — `&` is required to attach to the parent (`&.selected`, `&:hover`) |
 | a mixin or `@extend` | a utility class, a shared class, or a selector list — native CSS has no mixin, so do not imitate one |
-| `darken()`, `lighten()`, alpha helpers | `color-mix(in oklch, var(--color-accent) 50%, transparent)` |
+| an alpha helper (`rgba($color, .5)`, `transparentize()`) | `color-mix(in oklch, var(--color-accent) 50%, transparent)` |
+| `darken()`, `lighten()` | a token holding the resulting shade — mixing with black or white does not reproduce Sass's lightness change, so take the computed colour |
 | preprocessor arithmetic | `calc()`, `clamp()`, `min()`, `max()` |
 | generated class families (`@for`, `@each`) | the classes written out, or a utility scale that already has them |
 | breakpoint mixins | `@media (width >= 48rem)`, or a `@container` query when the component's own width is what matters |
@@ -174,11 +180,12 @@ preprocessor.
 - **Use a feature only when it is [Baseline](https://web.dev/baseline) Widely
   available** for the project's supported browsers. A Newly available feature
   needs a fallback that leaves the UI usable.
-- **Order is decided by `@layer`**, not by specificity; keep shared rules at
-  zero specificity with `:where()`. A rule outside every `@layer` beats any
-  rule inside one whatever its specificity — so where layered and unlayered
-  styles meet, take the element out of the unlayered rule's reach rather than
-  reaching for `!important`.
+- **Order between groups of rules is decided by `@layer`**; specificity still
+  decides inside one layer, so keep shared rules at zero specificity with
+  `:where()`. For the same property, a normal declaration outside every
+  `@layer` beats one inside a layer whatever its specificity — so where
+  layered and unlayered styles meet, take the element out of the unlayered
+  rule's reach rather than reaching for `!important`.
 - **A runtime number with a bounded set of values is a class per value**, each
   written out in full. Never build a class name by concatenation.
 

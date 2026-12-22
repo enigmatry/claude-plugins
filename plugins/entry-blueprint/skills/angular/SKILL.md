@@ -251,11 +251,16 @@ Angular adds:
   already use** (`frontend-styling` → *The project's stack decides*) — the
   schematics default in `angular.json` normally says which.
 - **State is a class binding** — `[class.selected]="isSelected()"`, or `[class]`
-  bound to a `computed()`. No `[style.x]`, `[ngStyle]` or `style="…"`.
+  bound to a `computed()` — or an attribute binding (`[attr.aria-expanded]`)
+  where the project's styling reads state from attributes. No `[style.x]`,
+  `[ngStyle]` or `style="…"`.
 - **A class the component always needs goes on its host** —
   `host: { class: 'order-panel' }` — instead of a wrapper element inside the
-  template. It is also the stable, greppable hook for a local override: scope
-  the rule under `.order-panel` rather than piercing encapsulation.
+  template. It is the stable, greppable hook a parent or a global stylesheet
+  uses instead of piercing encapsulation. Inside the component's own
+  stylesheet the host is `:host` — a `.order-panel .child` rule there never
+  matches, because emulated encapsulation does not put the content attribute
+  on the host.
 - **Encapsulation stays on.** Never `::ng-deep`, `/deep/` or `>>>`.
   `ViewEncapsulation.None` leaks styles globally and needs a written reason.
   `:host` for the component's own box and `:host-context()` for ancestor-driven

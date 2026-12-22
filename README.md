@@ -37,7 +37,8 @@ vertical-slice projects built on the
 | `entry-blueprint:baseline-security-audit` | A Baseline Security audit of the project (19 checks, OWASP Top 10:2025 and ASVS 5.0), optionally creating Jira stories; only when the request names Baseline Security |
 
 The front-end skills are layered so a rule lives in exactly one file:
-`frontend-foundations` is the base every other one points at; `typescript` is
+`frontend-foundations` is the base every code-authoring one points at
+(`browser-verification` is a procedure, not a rule set); `typescript` is
 deliberately framework-free; `angular` carries the framework delta and
 `angular-testing` the spec delta. Styling is layered the same way: `frontend-styling` is technology-neutral,
 and each technology — `scss`, `tailwind`, `angular-material` — is described in

@@ -1,6 +1,6 @@
 ---
 name: angular-material
-description: Angular Material at Enigmatry, for projects built on it — which packages count (Material, its date adapters, Formly Material, and the Entry components built on it), that such a project keeps using it for new features and modules, how it is used and styled, and how a component is moved to native elements when the user has asked for that migration and scoped it. Use this whenever a file you write, edit or review imports from @angular/material, uses a mat-* element or attribute, an entry-* component or a Formly form, when building new UI in a project that depends on it, or when replacing any of those.
+description: Angular Material at Enigmatry, for projects built on it — which packages count (Material, its date adapters, Formly Material, and the Entry components built on it), that such a project keeps using it for new features and modules, how it is used and styled, and how a component is moved to native elements when the user has asked for that migration and scoped it. Use this whenever a file you write, edit or review imports from @angular/material, uses a mat-* element or a mat* directive (matInput, matTooltip, matButton), an entry-* component, or a Formly form in a project whose Formly adapter is @ngx-formly/material, when building new UI in a project that depends on it, or when replacing any of those.
 ---
 
 # Angular Material
@@ -14,9 +14,9 @@ description: Angular Material at Enigmatry, for projects built on it — which p
 
 | Package | Where it shows up |
 |---|---|
-| `@angular/material` | `Mat*` imports, `mat-*` elements and attributes, `MatSnackBar`, `MatDialog` |
+| `@angular/material` | `Mat*` imports, `mat-*` elements, `mat*` directives (`matInput`, `matTooltip`, `matButton`), `MatSnackBar`, `MatDialog` |
 | `@angular/material-*-adapter` | the date picker's adapter |
-| `@ngx-formly/material` | the field types behind a `<formly-form>` |
+| `@ngx-formly/material` | the field types behind a `<formly-form>` — only when this adapter is the one installed; Formly has others |
 | `@enigmatry/entry-components`, `@enigmatry/entry-form` | `entry-*` components and the generated grids and forms — both peer-depend on `@angular/material` |
 
 `@angular/cdk` ships behaviour without a look (drag-drop, overlay, focus
@@ -71,13 +71,14 @@ management); it is available with or without the library.
   from the component's `imports`.
 - **Keep behaviour and accessibility equal.** A native element brings its
   semantics for free; a composite widget (tabs, menu, autocomplete) must meet
-  `a11y` → *Composite widgets* — when that cannot be done in the change, the
-  library control stays and you say so.
+  `a11y` → *Composite widgets*. When one control cannot reach parity in the
+  change, the whole component stays on the library and you say so — never a
+  component left half migrated.
 - Generated grids and forms are not migrated by hand; a screen that hosts one
   keeps the library until the generator changes.
-- When the last user of a control inside the scope's app is gone, delete its
-  override stylesheet and module import in that change — nothing still used
-  outside the scope.
+- When the last user of a control in the app is gone, remove that control's
+  rules from the library's overrides stylesheet in that change, and the file
+  only once it is empty — nothing still used outside the scope.
 - Utility classes do not restyle what remains: the library's styles sit outside
   every cascade layer and win over any utility (`tailwind` → *Beside other
   stylesheets*).
@@ -90,12 +91,12 @@ management); it is available with or without the library.
 | Library control | Native target |
 |---|---|
 | `mat-form-field`, `mat-label`, `matInput`, `mat-error` | `<label for>` + `<input>` / `<textarea>`; the error is text linked with `aria-describedby`, with `aria-invalid` on the field |
-| `mat-button`, `mat-raised-button`, `mat-icon-button` | `<button type="button">` (an icon-only button needs an accessible name) |
+| `mat-button`, `mat-raised-button`, `mat-icon-button` | the same element without the directive: a `<button>` keeps its `type` (`submit`, `reset` or `button`), an `<a>` stays an `<a href>`; an icon-only button needs an accessible name |
 | `mat-select`, `mat-option` | `<select>` + `<option>` |
 | `mat-checkbox`, `mat-radio-group`, `mat-radio-button` | `<input type="checkbox">` / `<input type="radio">` in a `<fieldset>` with a `<legend>` |
 | `mat-button-toggle` | radio inputs, or `<button aria-pressed>` |
 | `mat-slide-toggle` | `<input type="checkbox" role="switch">` |
-| `mat-datepicker` | `<input type="date">` |
+| `mat-datepicker` | `<input type="date">` — its value is an ISO date string, not the adapter's `Date` or date-library object, so convert at the control to keep the form model's type and its validators |
 | `mat-autocomplete` | `<input list>` + `<datalist>` when plain suggestions are enough |
 | `mat-progress-bar`, `mat-progress-spinner`, `mat-spinner` | `<progress>`; an indeterminate spinner is a CSS animation inside `role="status"` |
 | `mat-expansion-panel`, `mat-accordion` | `<details>` + `<summary>` |
@@ -111,8 +112,8 @@ management); it is available with or without the library.
 
 ## In review
 
-- 🟡 A hand-built native control, another component library or utility classes
-  introduced into a project on this library, outside a migration the user
+- 🟡 A hand-built native control, another component library or a utility
+  framework introduced into a project on this library, outside a migration the user
   scoped.
 - 🟡 The library added to a project that did not depend on it.
 - 🟡 A component stylesheet targeting a `mat-` / `mdc-` class.

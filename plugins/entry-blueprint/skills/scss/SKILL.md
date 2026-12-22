@@ -20,7 +20,8 @@ file disagree, the standard wins.
 
 - **New styles in an SCSS project are SCSS** — a new component, feature or
   module gets a `.scss` file like its neighbours. Do not add a native `.css`
-  file, utility classes or a utility framework beside them.
+  file or a utility framework beside them; the utility classes the project's
+  own SCSS already provides stay in use.
 - **Converting SCSS to another technology is a migration**, done only when the
   user explicitly asks for it and defines the scope (`frontend-styling` → *The
   project's stack decides*). Never convert a file as a side effect of another
@@ -28,8 +29,11 @@ file disagree, the standard wins.
 
 ## Converting a file — inside a scoped migration only
 
-1. Resolve every Sass variable to its token (a custom property); add the token
-   when it is missing, with the value of the Sass variable it replaces.
+1. Resolve every Sass variable that holds a design value to its token (a
+   custom property); add the token when it is missing, with the value of the
+   Sass variable it replaces. A map, a loop variable or a breakpoint is not a
+   token: write out what the map or loop generates, and keep breakpoints as
+   the literal widths the project defines.
 2. Replace each breakpoint mixin with the matching utility variant or
    `@media (width >= …)`. The foundation's mixins are already `min-width`, so
    the order of rules does not change.
@@ -101,6 +105,8 @@ only-`main.scss`-compiles rule and the `_index.scss` convention.
   `@use 'modules/typography/fonts'`.
 - **A mixin not meant for use outside its own file is prefixed with `-`**
   (`@mixin -toggle-state`).
+- **Don't repeat yourself:** repeated mixin logic becomes a private mixin;
+  styles repeated across components become a shared mixin in `modules/`.
 - Browser-specific rules that genuinely must be authored go in
   `partials/polyfills/`.
 

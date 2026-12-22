@@ -1,6 +1,6 @@
 ---
 name: frontend-code-review
-description: Review harness for front-end code — which skill to load for which file type, severity tiers, a scan order, the comment format, and an explicit list of what not to flag. Use this whenever asked to review or code-review Angular, TypeScript, HTML, CSS or SCSS code, whether a pull request, a diff, a branch or files named in the request. It provides the process only; the rules being checked live in frontend-foundations, code-comments, typescript, angular, frontend-styling, tailwind, scss, angular-material, angular-testing, generating-e2e-tests and a11y.
+description: Review harness for front-end code — which skill to load for which file type, severity tiers, a scan order, the comment format, and an explicit list of what not to flag. Use this whenever asked to review or code-review Angular, TypeScript, HTML, CSS or SCSS code, whether a pull request, a diff, a branch or files named in the request. It provides the process only; the rules being checked live in frontend-foundations, code-comments, typescript, angular, frontend-styling and the skill of each styling technology the project uses, angular-testing, generating-e2e-tests and a11y.
 ---
 
 # Front-End Code Review
@@ -19,7 +19,7 @@ without them checks nothing but what you remember.
 | `.ts` | `typescript` |
 | components, services, directives, pipes, interceptors, guards, resolvers, templates | `angular` |
 | `.html`, `.css` | `frontend-styling` |
-| utility classes in a template, the theme — in a project with Tailwind installed | `tailwind` |
+| utility classes in a template, the theme, the global CSS entry — in a project with Tailwind installed | `tailwind` |
 | `.scss` | `scss` |
 | the component library's imports and elements, or the Entry and Formly components built on it — in a project that depends on it | `angular-material` |
 | user-facing UI | `a11y` |
@@ -88,8 +88,7 @@ Check each step against the loaded skill, not from memory.
    them from memory here. **Leaving the project's stack is a finding** unless
    the user asked for that migration and the change stays inside its scope
    (`frontend-styling` → *The project's stack decides*): a native `.css` file
-   or utility classes in an SCSS project, Tailwind added to a project without
-   it, a hand-built native control in a project on a component library. New
+   in an SCSS project, a utility framework added to a project without one, a hand-built native control in a project on a component library. New
    code written in the project's existing stack is never a finding for that
    reason. A UI change should say how it was checked in a browser
    (`browser-verification`).

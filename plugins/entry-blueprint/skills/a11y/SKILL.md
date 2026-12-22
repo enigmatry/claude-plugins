@@ -20,7 +20,9 @@ unless the host project has adopted the rule as its own standard.
 - Conform to [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). Go beyond
   minimum conformance where it meaningfully improves usability.
 - **Use the project's component library's patterns.** Do not recreate a component
-  it already provides. If unsure, copy an existing usage in the repo. The result
+  it already provides — the one exception is a migration off that library
+  which the user asked for and scoped, and the replacement meets every
+  requirement in this file. If unsure, copy an existing usage in the repo. The result
   must still have a correct accessible name/role/value, keyboard behaviour, focus
   management, visible label and sufficient contrast.
 - **No library component for the job? Prefer native HTML over ARIA.** Add ARIA

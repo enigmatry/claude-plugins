@@ -24,7 +24,8 @@ reporting the change as done.
    so check the response.
 6. **Measure, don't eyeball**:
    - Resize to each side of the project's breakpoints and to the reflow width
-     (320 CSS px) — at 320 nothing scrolls sideways or is cut off. Confirm with
+     (320 CSS px) — at 320 nothing scrolls sideways or is cut off, except
+     content that needs two dimensions, such as a data table or a map. Confirm with
      `window.innerWidth`: on a scaled display the window size is in device
      pixels.
    - Compare `getBoundingClientRect()` of the affected elements (alignment,

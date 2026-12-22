@@ -10,6 +10,7 @@
 .PARAMETER ClaudeHome
     The Claude Code user folder. Defaults to CLAUDE_CONFIG_DIR, then ~/.claude.
 #>
+#Requires -Version 7.4
 [CmdletBinding()]
 param(
     [ValidateSet('Sync', 'On', 'Off')] [string] $Action = 'Sync',
@@ -55,10 +56,42 @@ function Save-JsonObject {
     $format = [System.Text.Json.JsonSerializerOptions]::new()
     $format.WriteIndented = $true
     $format.Encoder = [System.Text.Encodings.Web.JavaScriptEncoder]::UnsafeRelaxedJsonEscaping
+    $text = $Json.ToJsonString($format) + [System.Environment]::NewLine
+    # A move replaces a symlink itself, so a settings.json linked from a dotfiles folder is written at its target.
+    $link = if (Test-Path -LiteralPath $Path) { [System.IO.File]::ResolveLinkTarget($Path, $true) } else { $null }
+    $target = if ($null -ne $link) { $link.FullName } else { $Path }
     # Written beside the file and moved over it: a session reading settings.json never sees a half-written one.
-    $pending = "$Path.tmp-$([guid]::NewGuid().ToString('N'))"
-    [System.IO.File]::WriteAllText($pending, $Json.ToJsonString($format) + [System.Environment]::NewLine)
-    [System.IO.File]::Move($pending, $Path, $true)
+    $pending = "$target.tmp-$([guid]::NewGuid().ToString('N'))"
+    if ($IsWindows) {
+        [System.IO.File]::WriteAllText($pending, $text)
+    } else {
+        Write-PrivateFile -Path $pending -Text $text -ModeFrom $target
+    }
+    [System.IO.File]::Move($pending, $target, $true)
+}
+
+function Write-PrivateFile {
+    # A new file gets the umask's mode, which would open up a settings.json its owner had made private.
+    param(
+        [Parameter(Mandatory)] [string] $Path,
+        [Parameter(Mandatory)] [string] $Text,
+        [Parameter(Mandatory)] [string] $ModeFrom
+    )
+    $ownerOnly = [System.IO.UnixFileMode]::UserRead -bor [System.IO.UnixFileMode]::UserWrite
+    $options = [System.IO.FileStreamOptions]::new()
+    $options.Mode = [System.IO.FileMode]::CreateNew
+    $options.Access = [System.IO.FileAccess]::Write
+    $options.UnixCreateMode = $ownerOnly
+    $stream = [System.IO.FileStream]::new($Path, $options)
+    try {
+        $bytes = [System.Text.UTF8Encoding]::new($false).GetBytes($Text)
+        $stream.Write($bytes, 0, $bytes.Length)
+    } finally {
+        $stream.Dispose()
+    }
+    if (Test-Path -LiteralPath $ModeFrom) {
+        [System.IO.File]::SetUnixFileMode($Path, [System.IO.File]::GetUnixFileMode($ModeFrom))
+    }
 }
 
 function Backup-File {
@@ -87,13 +120,17 @@ function Copy-StatusLineScript {
     'updated'
 }
 
-function Get-StatusLineCommand {
-    param([System.Text.Json.Nodes.JsonObject] $Settings)
+function Test-OwnStatusLine {
+    param(
+        [System.Text.Json.Nodes.JsonObject] $Settings,
+        [Parameter(Mandatory)] [string] $Command
+    )
     $statusLine = $Settings['statusLine']
-    if ($statusLine -is [System.Text.Json.Nodes.JsonObject] -and $null -ne $statusLine['command']) {
-        return $statusLine['command'].ToString()
+    if ($statusLine -isnot [System.Text.Json.Nodes.JsonObject] -or $null -eq $statusLine['command']) {
+        return $false
     }
-    ''
+    $current = $statusLine['command'].ToString()
+    $current -ceq $Command -or $current -ceq $Command.Replace("'", '"')
 }
 
 function Enable-StatusLine {
@@ -108,7 +145,7 @@ function Enable-StatusLine {
     if ($null -eq $settings) {
         return [pscustomobject]@{ State = 'unreadable'; Backup = '' }
     }
-    if ((Get-StatusLineCommand -Settings $settings) -eq $Command) {
+    if (Test-OwnStatusLine -Settings $settings -Command $Command) {
         return [pscustomobject]@{ State = 'current'; Backup = '' }
     }
     $previous = $settings['statusLine']
@@ -142,6 +179,9 @@ function Disable-StatusLine {
         $previousJson = $state['previousStatusLine'].ToJsonString()
     }
     $result = Restore-StatusLineSetting -SettingsPath $SettingsPath -Command $Command -PreviousJson $previousJson
+    if ($result -eq 'unreadable') {
+        return $result
+    }
     $off = [System.Text.Json.Nodes.JsonObject]::new()
     $off['off'] = $true
     Save-JsonObject -Path $StatePath -Json $off
@@ -158,7 +198,7 @@ function Restore-StatusLineSetting {
     if ($null -eq $settings) {
         return 'unreadable'
     }
-    if ((Get-StatusLineCommand -Settings $settings) -ne $Command) {
+    if (-not (Test-OwnStatusLine -Settings $settings -Command $Command)) {
         return 'kept'
     }
     Backup-File -Path $SettingsPath | Out-Null
@@ -197,13 +237,17 @@ $scriptPath = $installed -replace '\\', '/'
 $quote = if ($scriptPath.Contains("'")) { '"' } else { "'" }
 $command = "pwsh -NoProfile -File $quote$scriptPath$quote"
 
-$oneAtATime = [System.Threading.Mutex]::new($false, 'enigmatry-statusline-install')
-try {
-    $hasTurn = $oneAtATime.WaitOne(10000)
-} catch [System.Threading.AbandonedMutexException] {
-    $hasTurn = $true
+$lockPath = Join-Path $claudeHome 'enigmatry-statusline.lock'
+$oneAtATime = $null
+$giveUpAt = [datetime]::UtcNow.AddSeconds(10)
+while ($null -eq $oneAtATime -and [datetime]::UtcNow -lt $giveUpAt) {
+    try {
+        $oneAtATime = [System.IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None')
+    } catch [System.IO.IOException] {
+        Start-Sleep -Milliseconds 100
+    }
 }
-if (-not $hasTurn) {
+if ($null -eq $oneAtATime) {
     if ($Action -ne 'Sync') {
         Write-Output 'Another session is setting up the status line. Try again in a moment.'
     }
@@ -212,12 +256,14 @@ if (-not $hasTurn) {
 try {
     if ($Action -eq 'Off') {
         $result = Disable-StatusLine -SettingsPath $settingsPath -StatePath $statePath -Command $command
-        Remove-Item -LiteralPath $installed -ErrorAction SilentlyContinue
+        if ($result -ne 'unreadable') {
+            Remove-Item -LiteralPath $installed -ErrorAction SilentlyContinue
+        }
         Write-Output $(switch ($result) {
             'restored' { 'The status line is off. Your previous status line is back in settings.json.' }
             'removed' { 'The status line is off. statusLine was removed from settings.json.' }
             'kept' { 'The status line is off. statusLine in settings.json was not this one, so it was left as it is.' }
-            'unreadable' { 'The status line is off, but settings.json is not valid JSON: remove statusLine by hand.' }
+            'unreadable' { 'settings.json is not valid JSON, so nothing was changed. Fix the file and run this again.' }
         })
         exit 0
     }
@@ -231,7 +277,6 @@ try {
         Save-JsonObject -Path $statePath -Json ([System.Text.Json.Nodes.JsonObject]::new())
     }
 } finally {
-    $oneAtATime.ReleaseMutex()
     $oneAtATime.Dispose()
 }
 

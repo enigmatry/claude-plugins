@@ -22,7 +22,11 @@ vertical-slice projects built on the
 | `entry-blueprint:typescript` | Any TypeScript file: naming, type system, async/await, module boundaries |
 | `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()` |
 | `entry-blueprint:angular-testing` | Spec files on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
-| `entry-blueprint:frontend-styling` | `.html`/`.scss`: semantics, SMACSS naming, SCSS modules, tokens, breakpoints |
+| `entry-blueprint:frontend-styling` | New `.html`/`.css`: native elements, native CSS, where a style goes, tokens, class naming |
+| `entry-blueprint:tailwind` | Tailwind utility classes, the theme as token source, coexistence with legacy stylesheets |
+| `entry-blueprint:scss` | Existing `.scss` (legacy): no new SCSS, converting a file, scss-foundation, Stylelint contract |
+| `entry-blueprint:angular-material` | The legacy component library and the Entry/Formly components built on it: what may be added, migrating a component to native elements |
+| `entry-blueprint:browser-verification` | Checking a UI change in a real browser: flows, breakpoints, reflow, keyboard, before/after for a migrated screen |
 | `entry-blueprint:a11y` | UI components and templates: WCAG 2.2 Level AA |
 | `entry-blueprint:frontend-code-review` | Reviewing front-end code (a PR, diff, branch or named files): skill per file type, severity tiers, what not to flag |
 | `entry-blueprint:azure-devops-pipelines` | Azure DevOps pipeline YAML |
@@ -35,7 +39,11 @@ vertical-slice projects built on the
 The front-end skills are layered so a rule lives in exactly one file:
 `frontend-foundations` is the base every other one points at; `typescript` is
 deliberately framework-free; `angular` carries the framework delta and
-`angular-testing` the spec delta. Comment rules are not front-end only, so they
+`angular-testing` the spec delta. Styling follows one direction — native HTML,
+native CSS and Tailwind utilities: `frontend-styling` is the technology-neutral
+target and `tailwind` builds on it, while each technology being retired is
+described in exactly one skill (`scss`, `angular-material`) that points at the
+target skills and is named by none of them. Comment rules are not front-end only, so they
 live in `code-comments`, which the front-end and .NET skills point to. The set
 picks a side in two places —
 `async/await` over single-value Observables, and **Vitest as the standard

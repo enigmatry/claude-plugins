@@ -1,6 +1,6 @@
 ---
 name: frontend-code-review
-description: Review harness for front-end code — which skill to load for which file type, severity tiers, a scan order, the comment format, and an explicit list of what not to flag. Use this whenever asked to review or code-review Angular, TypeScript, HTML or SCSS code, whether a pull request, a diff, a branch or files named in the request. It provides the process only; the rules being checked live in frontend-foundations, code-comments, typescript, angular, frontend-styling, angular-testing, generating-e2e-tests and a11y.
+description: Review harness for front-end code — which skill to load for which file type, severity tiers, a scan order, the comment format, and an explicit list of what not to flag. Use this whenever asked to review or code-review Angular, TypeScript, HTML, CSS or SCSS code, whether a pull request, a diff, a branch or files named in the request. It provides the process only; the rules being checked live in frontend-foundations, code-comments, typescript, angular, frontend-styling, tailwind, scss, angular-material, angular-testing, generating-e2e-tests and a11y.
 ---
 
 # Front-End Code Review
@@ -18,7 +18,10 @@ without them checks nothing but what you remember.
 | anything | `frontend-foundations`, `code-comments` |
 | `.ts` | `typescript` |
 | components, services, directives, pipes, interceptors, guards, resolvers, templates | `angular` |
-| `.html`, `.scss` | `frontend-styling` |
+| `.html`, `.css` | `frontend-styling` |
+| utility classes in a template, the theme | `tailwind` |
+| `.scss` | `scss` |
+| the legacy component library — its imports and elements, or the Entry and Formly components built on it | `angular-material` |
 | user-facing UI | `a11y` |
 | Playwright specs — decided solely by `generating-e2e-tests` → *What counts as a Playwright spec* | `generating-e2e-tests` |
 | every other spec | `angular-testing` |
@@ -78,10 +81,15 @@ Check each step against the loaded skill, not from memory.
    directives, `@for` track stability, DI style, decorators, `async` hooks,
    `OnPush`, selector prefix.
 7. **Accessibility** — for any changed template.
-8. **Styling judgement calls** — the ones Stylelint cannot make: foundation
-   reuse, tokens, vendor overrides, encapsulation, combinators, class naming.
-   Check the diff against `frontend-styling` → *Before you finish* — that list
-   is the authority; do not re-derive it from memory here.
+8. **Styling judgement calls** — the ones no linter makes: where the style
+   went, tokens, vendor overrides, encapsulation, combinators, class naming.
+   Check the diff against `frontend-styling` → *Before you finish* (and
+   `tailwind` for utilities) — those lists are the authority; do not re-derive
+   them from memory here. **New styling in a legacy technology is a finding**:
+   a new `.scss` file (`scss` → *Status*), or a retired component library
+   entering a component that did not use it (`angular-material` → *In review*,
+   which also lists what is not a finding). A UI change should say how it was
+   checked in a browser (`browser-verification`).
 9. **Tests** — is the new behaviour covered, do the tests branch, can they fail,
    are they deterministic? Judge an e2e spec by `generating-e2e-tests`, not
    `angular-testing` — its run-unique randomized keys, suite layout and timeout

@@ -1,6 +1,6 @@
 ---
 name: angular
-description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or the TypeScript side of templates, including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup structure and SCSS by frontend-styling.
+description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or the TypeScript side of templates, including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and tailwind.
 ---
 
 # Angular
@@ -9,6 +9,9 @@ description: Angular authoring conventions, written modern-first for Angular 20+
 > (language delta — casing, types, class method style, `async/await`). This file
 > owns everything that is true *because of Angular*: the component model, member
 > visibility, artifact suffixes, lifecycle hooks, templates, RxJS and forms.
+> It names no component library and no stylesheet language: the examples use
+> the app's own components, and a legacy library has a skill of its own that
+> loads when its imports are touched.
 
 Written modern-first for **Angular 20+**: signals, standalone, `inject()`,
 control-flow blocks. Notes marked *(NgModule projects)* apply only when the repo
@@ -18,7 +21,8 @@ is genuinely still on that pattern.
 
 - **Standalone is the default from Angular 19** — do **not** write
   `standalone: true`; it is redundant metadata the style guide tells you to omit.
-  List Angular Material modules and `ReactiveFormsModule` explicitly in `imports`.
+  List every module or standalone dependency the template uses —
+  `ReactiveFormsModule` included — explicitly in `imports`.
 - **`ChangeDetectionStrategy.OnPush` on every new component.** Never `Default`.
 - **`inject()` for all DI** — never constructor injection. A decorator that
   cannot be avoided (`@Inject(SOME_TOKEN)` demanded by a framework base class) is
@@ -28,7 +32,7 @@ is genuinely still on that pattern.
 - **A constant holding an `InjectionToken` is UPPER_SNAKE_CASE**
   (`API_BASE_URL`), however it is created — the named exception to
   `typescript`'s camelCase constants, because it sits in `providers` beside
-  Angular's own (`LOCALE_ID`, `MAT_DIALOG_DATA`).
+  Angular's own (`LOCALE_ID`, `APP_ID`).
 - Keep components thin — business logic belongs in injected services.
 - **Do not introduce lifecycle hooks in new code.** A signal-based alternative
   exists for every common case (table below).
@@ -99,7 +103,7 @@ protected readonly increment = (): void => this.count.update(v => v + 1);
 protected readonly doubled = computed(() => this.count() * 2);        // lazy, memoized
 protected readonly pageSize = linkedSignal(() => this.defaultPageSize());  // writable, resets with its source
 
-private readonly table = viewChild.required(MatTable);  // replaces @ViewChild
+private readonly table = viewChild.required(ProductTable);  // replaces @ViewChild
 private readonly rows = viewChildren(RowComponent);
 ```
 
@@ -116,11 +120,11 @@ private readonly rows = viewChildren(RowComponent);
   automatic. Use `{ initialValue: … }` for async sources, `{ requireSync: true }`
   for synchronous ones.
 - **Query a directive/component by type, not by template-reference string.**
-  `viewChild.required(MatTable)` returns the table, checked at compile time. A
+  `viewChild.required(ProductTable)` returns the table, checked at compile time. A
   string ref resolves to whatever the ref points at — the component instance
   when the element hosts a component, the `ElementRef` otherwise — and a plain
   attribute directive is reachable only via `{ read: TheDirective }` or its
-  `exportAs`. A generic on a string query (`viewChild<MatTable>('table')`) makes
+  `exportAs`. A generic on a string query (`viewChild<ProductTable>('table')`) makes
   the wrong assumption compile and fail at runtime.
 
 **The one getter worth keeping** reads from *classic* reactive forms
@@ -208,7 +212,7 @@ de-sugared `[ngIf]` / `[ngForOf]` / `[ngSwitch]` forms — are banned in new cod
 would do.
 
 ```html
-@if (isLoading()) { <mat-spinner /> } @else { <app-product-list [products]="products()" /> }
+@if (isLoading()) { <app-spinner /> } @else { <app-product-list [products]="products()" /> }
 
 @for (item of items(); track item.id) { <app-item [item]="item" /> }
 @empty { <p i18n>No items found.</p> }
@@ -236,6 +240,28 @@ focus, scroll position and in-flight animations.
 a *different item*. Any component inside that row must reset its per-item state
 (timers, buffers, rendered output) when its input changes — an `effect()` on the
 input, not only cleanup on destroy.
+
+## Component styling
+
+What goes *into* a stylesheet or a `class` attribute belongs to
+`frontend-styling` and `tailwind`. What Angular adds:
+
+- **A new component's stylesheet is `.css`, or absent** when utility classes in
+  the template cover it. Where the schematics still default to another
+  language, generate with `--style css` or `--style none`.
+- **State is a class binding** — `[class.selected]="isSelected()"`, or `[class]`
+  bound to a `computed()`. No `[style.x]`, `[ngStyle]` or `style="…"`.
+- **A class the component always needs goes on its host** —
+  `host: { class: 'order-panel' }` — instead of a wrapper element inside the
+  template. It is also the stable, greppable hook for a local override: scope
+  the rule under `.order-panel` rather than piercing encapsulation.
+- **Encapsulation stays on.** Never `::ng-deep`, `/deep/` or `>>>`.
+  `ViewEncapsulation.None` leaks styles globally and needs a written reason.
+  `:host` for the component's own box and `:host-context()` for ancestor-driven
+  variants stay correct.
+- **When markup moves to another component, the rules styling it move in the
+  same change** — encapsulation makes the rule left behind stop matching
+  without any error.
 
 ## Forms
 

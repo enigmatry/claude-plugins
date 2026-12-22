@@ -177,7 +177,7 @@ function Get-CodexUsageFromRollout {
         $newestRollout = $recentRollouts[0]
 
         $cacheKey = "$($newestRollout.FullName)|$($newestRollout.LastWriteTimeUtc.Ticks)|$($newestRollout.Length)"
-        $cachePath = Join-Path ([System.IO.Path]::GetTempPath()) 'codex-statusline-rollout-cache-v3.json'
+        $cachePath = Join-Path $HOME '.codex/statusline-rollout-cache.json'
 
         $cachedResult = $null
         if (Test-Path $cachePath) {
@@ -336,7 +336,7 @@ function Get-CodexUsageFromSqliteScrape {
         $cacheKey = (($logFiles | Sort-Object FullName | ForEach-Object {
             "$($_.FullName)|$($_.LastWriteTimeUtc.Ticks)|$($_.Length)"
         }) -join ';')
-        $cachePath = Join-Path ([System.IO.Path]::GetTempPath()) 'codex-statusline-cache.json'
+        $cachePath = Join-Path $codexDirectory 'statusline-sqlite-cache.json'
 
         $cachedResult = $null
         if (Test-Path $cachePath) {
@@ -348,11 +348,13 @@ function Get-CodexUsageFromSqliteScrape {
         }
 
         $usedPercent = $null
+        $windowMinutes = $null
         $resetAtEpoch = $null
         $observedAtEpoch = $null
 
         if ($null -ne $cachedResult -and $cachedResult.cacheKey -eq $cacheKey) {
             $usedPercent = $cachedResult.usedPercent
+            $windowMinutes = Get-Field $cachedResult 'windowMinutes'
             $resetAtEpoch = $cachedResult.resetAt
             $observedAtEpoch = Get-Field $cachedResult 'observedAt'
         } else {
@@ -386,6 +388,7 @@ function Get-CodexUsageFromSqliteScrape {
                     if ($null -eq $bestObservedAt -or $matchObservedAt -gt $bestObservedAt) {
                         $bestObservedAt = $matchObservedAt
                         $usedPercent = $matchUsedPercent
+                        $windowMinutes = [double]$rateLimitMatch.Groups[2].Value
                         $resetAtEpoch = $matchResetAt
                     }
                 }
@@ -399,10 +402,11 @@ function Get-CodexUsageFromSqliteScrape {
 
             try {
                 [PSCustomObject]@{
-                    cacheKey    = $cacheKey
-                    usedPercent = $usedPercent
-                    resetAt     = $resetAtEpoch
-                    observedAt  = $observedAtEpoch
+                    cacheKey      = $cacheKey
+                    usedPercent   = $usedPercent
+                    windowMinutes = $windowMinutes
+                    resetAt       = $resetAtEpoch
+                    observedAt    = $observedAtEpoch
                 } | ConvertTo-Json -Compress | Set-Content -Path $cachePath -Encoding UTF8 -ErrorAction Stop
             } catch {
                 # The cache only saves a re-read; a failed write must not cost the status line.
@@ -415,7 +419,7 @@ function Get-CodexUsageFromSqliteScrape {
 
         return [PSCustomObject]@{
             usedPercent   = $usedPercent
-            windowMinutes = 10080
+            windowMinutes = $windowMinutes
             resetAt       = $resetAtEpoch
             observedAt    = $observedAtEpoch
         }
@@ -588,14 +592,15 @@ if (-not [string]::IsNullOrEmpty([string]$claudeVersion)) {
 
 $output = $segments -join $separator
 
-# Claude Code 2.1.153+ exports COLUMNS to the status line command; without it the line stays left-aligned.
+# Claude Code exports COLUMNS and adds four columns of spacing itself: padding to the full width cuts the line off.
 $visibleOutput = [regex]::Replace($output, "$escape\[[0-9;]*m", '')
 $terminalWidth = 0
 if (-not [int]::TryParse([string]$env:COLUMNS, [ref]$terminalWidth)) {
     $terminalWidth = 0
 }
-if ($terminalWidth -gt $visibleOutput.Length) {
-    $output = (' ' * ($terminalWidth - $visibleOutput.Length)) + $output
+$availableWidth = $terminalWidth - 4
+if ($availableWidth -gt $visibleOutput.Length) {
+    $output = (' ' * ($availableWidth - $visibleOutput.Length)) + $output
 }
 
 [Console]::Out.Write($output.Replace("`n", '').Replace("`r", ''))

@@ -165,7 +165,7 @@ and unit-test rules; integration-test profiles and harness guidance live in its
 A status line for Claude Code, on one line and right-aligned to the terminal:
 
 ```
-⎇ features/BP-1715-review-harness | context (Fable, high): 40% | daily: 12% (in 3+ h) weekly: 30% (on 27/12) | codex (gpt-6.3, xhigh) daily: 42% (in 2 h) weekly: 31% (on 28/12) | v2.1.200
+⎇ features/BP-1715-review-harness | context (Fable, high): 40% | daily: 12% (in 3+ h) weekly: 30% (on 27/12) | codex (gpt-6.3, xhigh) daily: 42% (in 2 h) weekly: 31% (on 28/12) | v2.1.300
 ```
 
 | Segment | Shows |
@@ -191,8 +191,9 @@ claude plugin marketplace add enigmatry/claude-plugins
 claude plugin install statusline@enigmatry --scope user
 ```
 
-It needs PowerShell 7 (`pwsh`) on `PATH`, on Windows, macOS or Linux, and `git`
-for the branch segment.
+It needs Claude Code 2.1.271 or later, PowerShell 7 (`pwsh`) on `PATH`, on
+Windows, macOS or Linux, and `git` for the branch segment. An older Claude Code
+cannot load the plugin.
 
 Claude Code asks for one option, **Existing status line**, when the plugin is
 enabled:
@@ -215,10 +216,11 @@ up in your Claude Code user folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`):
   an edit made there is overwritten by the next update;
 - it sets `statusLine` in `settings.json` according to the option above. Every
   other key is kept, and the previous file is saved beside it as
-  `settings.json.bak-<timestamp>`.
+  `settings.json.bak-<timestamp>`. A `settings.json` that is not valid JSON is
+  left as it is.
 
-Claude says so in one line when either happened. The status line appears in
-the next session at the latest.
+Claude says so in one line when either happened. Claude Code reloads
+`settings.json` by itself, so the status line appears in the same session.
 
 To have your own variant, copy the script under another name, point
 `statusLine` at the copy and set the option to `keep`.
@@ -232,9 +234,11 @@ itself and the next session start installs its script. To update on demand:
 claude plugin update statusline@enigmatry
 ```
 
-To remove it, uninstall the plugin, delete `enigmatry-statusline.ps1` from the
-user folder and remove `statusLine` from `settings.json`, or restore a
-`settings.json.bak-<timestamp>` copy.
+To remove it, uninstall the plugin and delete `enigmatry-statusline.ps1` from
+the user folder. If `statusLine` in `settings.json` points at that file, remove
+the key, or put back the `statusLine` you had before from the
+`settings.json.bak-<timestamp>` copy. A `statusLine` of your own that the
+plugin kept needs no change.
 
 #### Changing the status line
 

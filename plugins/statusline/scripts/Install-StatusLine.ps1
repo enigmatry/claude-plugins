@@ -48,38 +48,74 @@ function Set-StatusLineSetting {
         [Parameter(Mandatory)] [string] $Command,
         [Parameter(Mandatory)] [bool] $ReplacesOther
     )
-    $settings = [ordered]@{}
-    if (Test-Path -LiteralPath $SettingsPath) {
-        $settings = Get-Content -LiteralPath $SettingsPath -Raw | ConvertFrom-Json -AsHashtable
+    $settings = [System.Text.Json.Nodes.JsonObject]::new()
+    $exists = Test-Path -LiteralPath $SettingsPath
+    $text = if ($exists) { [System.IO.File]::ReadAllText($SettingsPath) } else { '' }
+    if ($text.Trim()) {
+        try {
+            $settings = [System.Text.Json.Nodes.JsonNode]::Parse($text)
+        } catch [System.Text.Json.JsonException] {
+            $settings = $null
+        }
+        if ($settings -isnot [System.Text.Json.Nodes.JsonObject]) {
+            return [pscustomobject]@{ State = 'unreadable'; Backup = '' }
+        }
     }
+    $statusLine = $settings['statusLine']
     $current = ''
-    if ($settings.Contains('statusLine') -and $settings['statusLine'] -is [System.Collections.IDictionary]) {
-        $current = [string]$settings['statusLine']['command']
+    if ($statusLine -is [System.Text.Json.Nodes.JsonObject] -and $null -ne $statusLine['command']) {
+        $current = $statusLine['command'].ToString()
     }
     if ($current -eq $Command) {
         return [pscustomobject]@{ State = 'current'; Backup = '' }
     }
-    if ($settings.Contains('statusLine') -and -not $ReplacesOther) {
+    if ($null -ne $statusLine -and -not $ReplacesOther) {
         return [pscustomobject]@{ State = 'other'; Backup = '' }
     }
     $backup = ''
-    if (Test-Path -LiteralPath $SettingsPath) {
-        $backup = "$SettingsPath.bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
+    if ($exists) {
+        $backup = "$SettingsPath.bak-$(Get-Date -Format 'yyyyMMddHHmmssfff')"
         Copy-Item -LiteralPath $SettingsPath -Destination $backup
     }
-    $settings['statusLine'] = [ordered]@{ type = 'command'; command = $Command }
-    $settings | ConvertTo-Json -Depth 64 | Set-Content -LiteralPath $SettingsPath -Encoding utf8NoBOM
+    $wanted = [System.Text.Json.Nodes.JsonObject]::new()
+    $wanted['type'] = 'command'
+    $wanted['command'] = $Command
+    $settings['statusLine'] = $wanted
+    $format = [System.Text.Json.JsonSerializerOptions]::new()
+    $format.WriteIndented = $true
+    $format.Encoder = [System.Text.Encodings.Web.JavaScriptEncoder]::UnsafeRelaxedJsonEscaping
+    # Written beside the file and moved over it: a session reading settings.json never sees a half-written one.
+    $pending = "$SettingsPath.tmp-$([guid]::NewGuid().ToString('N'))"
+    [System.IO.File]::WriteAllText($pending, $settings.ToJsonString($format) + [System.Environment]::NewLine)
+    [System.IO.File]::Move($pending, $SettingsPath, $true)
     [pscustomobject]@{ State = 'set'; Backup = $backup }
 }
 
 $claudeHome = Get-ClaudeHome -Override $ClaudeHome
 New-Item -ItemType Directory -Path $claudeHome -Force | Out-Null
 $installed = Join-Path $claudeHome $installedName
-$copy = Copy-StatusLineScript -Shipped (Join-Path $PSScriptRoot 'statusline-command.ps1') -Installed $installed
+$scriptPath = $installed -replace '\\', '/'
+# Claude Code runs the command through a shell, which expands $ and backticks inside double quotes.
+$quote = if ($scriptPath.Contains("'")) { '"' } else { "'" }
+$command = "pwsh -NoProfile -File $quote$scriptPath$quote"
 
-$command = "pwsh -NoProfile -File `"$($installed -replace '\\', '/')`""
-$setting = Set-StatusLineSetting -SettingsPath (Join-Path $claudeHome 'settings.json') -Command $command `
-    -ReplacesOther ($env:CLAUDE_PLUGIN_OPTION_MODE -eq 'replace')
+$sessionStarts = [System.Threading.Mutex]::new($false, 'enigmatry-statusline-install')
+try {
+    $isFirst = $sessionStarts.WaitOne(10000)
+} catch [System.Threading.AbandonedMutexException] {
+    $isFirst = $true
+}
+if (-not $isFirst) {
+    exit 0
+}
+try {
+    $copy = Copy-StatusLineScript -Shipped (Join-Path $PSScriptRoot 'statusline-command.ps1') -Installed $installed
+    $setting = Set-StatusLineSetting -SettingsPath (Join-Path $claudeHome 'settings.json') -Command $command `
+        -ReplacesOther ($env:CLAUDE_PLUGIN_OPTION_MODE -eq 'replace')
+} finally {
+    $sessionStarts.ReleaseMutex()
+    $sessionStarts.Dispose()
+}
 
 $notes = @()
 if ($copy) {
@@ -96,6 +132,10 @@ if ($notes.Count -gt 0) {
 if ($copy -eq 'installed' -and $setting.State -eq 'other') {
     $notice += ' settings.json already has another status line, which the plugin left as it is. Tell the user ' +
         'once that setting the plugin option "Existing status line" to replace, in /plugin, switches to this one.'
+}
+if ($copy -eq 'installed' -and $setting.State -eq 'unreadable') {
+    $notice += ' settings.json is not a valid JSON object, so the plugin did not set statusLine in it. Tell the ' +
+        'user once.'
 }
 if ($notice) {
     @{ hookSpecificOutput = @{ hookEventName = 'SessionStart'; additionalContext = $notice.Trim() } } |

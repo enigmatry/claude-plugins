@@ -4,6 +4,11 @@ Claude Code plugin marketplace by [Enigmatry](https://github.com/enigmatry).
 
 ## Plugins
 
+| Plugin | For | Scope |
+|---|---|---|
+| [`entry-blueprint`](#entry-blueprint) | Projects built on the Enigmatry Entry Blueprint: skills, hooks and MCP servers | Project, shared through the repository |
+| [`statusline`](#statusline) | Any developer: a status line with usage and reset times | User, each developer's own choice |
+
 ### entry-blueprint
 
 Skills, workflows, MCP servers, format/build and code-review hooks for .NET 10 + Angular
@@ -155,7 +160,101 @@ project-selectable points go in that file, never in a copy of the skill. The ski
 and unit-test rules; integration-test profiles and harness guidance live in its
 `references/integration-tests.md`, loaded only when a task touches them.
 
+### statusline
+
+A status line for Claude Code, on one line and right-aligned to the terminal:
+
+```
+⎇ features/BP-1715-review-harness | context (Fable, high): 40% | daily: 12% (in 3+ h) weekly: 30% (on 27/12) | codex (gpt-6.3, xhigh) daily: 42% (in 2 h) weekly: 31% (on 28/12) | v2.1.200
+```
+
+| Segment | Shows |
+|---|---|
+| `⎇ <branch>` | The current git branch, or the short commit hash on a detached HEAD |
+| `context (<model>, <effort>): N%` | How full the context window is, with the session's model and effort |
+| `daily: N% (…) weekly: N% (…)` | Claude usage in the 5-hour and the 7-day window, each with its reset: `(in 3+ h)`, `(in 40 m)`, or `(on 27/12)` when it is a day or more away |
+| `codex (<model>, <effort>) daily: … weekly: …` | The same for the Codex CLI, with its default model. A plan with one monthly window shows `monthly:` |
+| `v<version>` | The Claude Code version |
+
+A segment without data is left out: no branch outside a git repository, no
+Claude usage until the first reply of a session, no Codex segment on a machine
+without the Codex CLI. The Codex figures come from the CLI's own files under
+`~/.codex` and are as recent as its last run; nothing is sent anywhere.
+
+#### Install it
+
+The plugin is personal, so install it at user scope and leave it out of a
+project's `.claude/settings.json`:
+
+```sh
+claude plugin marketplace add enigmatry/claude-plugins
+claude plugin install statusline@enigmatry --scope user
+```
+
+It needs PowerShell 7 (`pwsh`) on `PATH`, on Windows, macOS or Linux, and `git`
+for the branch segment.
+
+Claude Code asks for one option, **Existing status line**, when the plugin is
+enabled:
+
+- `keep` (default): a `statusLine` already in your `settings.json` stays. The
+  plugin's status line is used only when you have none.
+- `replace`: `statusLine` is pointed at the plugin's script. Choose this if you
+  pasted an earlier copy of this status line by hand.
+
+Change it later through `/plugin`, or in
+`pluginConfigs["statusline@enigmatry"].options.mode` in `~/.claude/settings.json`.
+
+#### What it changes on your machine
+
+Claude Code reads `statusLine` from settings, not from a plugin, so a SessionStart hook sets it
+up in your Claude Code user folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`):
+
+- it copies the script to `enigmatry-statusline.ps1`, and copies it again
+  whenever the plugin ships another version. The file belongs to the plugin:
+  an edit made there is overwritten by the next update;
+- it sets `statusLine` in `settings.json` according to the option above. Every
+  other key is kept, and the previous file is saved beside it as
+  `settings.json.bak-<timestamp>`.
+
+Claude says so in one line when either happened. The status line appears in
+the next session at the latest.
+
+To have your own variant, copy the script under another name, point
+`statusLine` at the copy and set the option to `keep`.
+
+#### Updates and removal
+
+With `autoUpdate` on for the marketplace, a new plugin version arrives by
+itself and the next session start installs its script. To update on demand:
+
+```sh
+claude plugin update statusline@enigmatry
+```
+
+To remove it, uninstall the plugin, delete `enigmatry-statusline.ps1` from the
+user folder and remove `statusLine` from `settings.json`, or restore a
+`settings.json.bak-<timestamp>` copy.
+
+#### Changing the status line
+
+Edit `plugins/statusline/scripts/statusline-command.ps1` and bump `version` in
+`plugins/statusline/.claude-plugin/plugin.json`; without a new version no
+machine picks the change up. Keep the script free of the `?.` and `??`
+operators, so that it also runs on Windows PowerShell 5.1. To render it:
+
+```powershell
+'{"workspace":{"current_dir":"."},"context_window":{"used_percentage":40},"model":{"display_name":"Model"},"version":"0"}' |
+    pwsh -NoProfile -File plugins/statusline/scripts/statusline-command.ps1
+```
+
+It must print one line. `Install-StatusLine.ps1 -ClaudeHome <empty folder>`
+runs the session-start hook against a scratch folder in place of `~/.claude`.
+
 ## Installation
+
+The `entry-blueprint` plugin, for a project (see [statusline](#install-it) for
+the status line):
 
 ```
 /plugin marketplace add enigmatry/claude-plugins

@@ -106,8 +106,9 @@ it is.
   @import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
   ```
 
-  Without the `layer()` assignments the utilities are unlayered and override
-  existing styles by specificity. Put utilities on elements you own.
+  Without the `layer()` assignments the utilities are unlayered and can
+  override existing unlayered styles, depending on specificity and source
+  order. Put utilities on elements you own.
 - **A third-party component gets no utilities on its internals.** Its host
   element may take placement utilities only (margin, flex or grid placement,
   width).

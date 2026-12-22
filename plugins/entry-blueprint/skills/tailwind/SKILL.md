@@ -95,9 +95,19 @@ it is.
   Two consequences: utilities are then written `tw:flex`, and theme variables
   are emitted as `--tw-color-accent`, so hand-written CSS reads
   `var(--tw-color-accent)`. And the one-line `@import "tailwindcss"` brings
-  Preflight with it — where Preflight stays off, import
-  `tailwindcss/theme.css` and `tailwindcss/utilities.css` separately, with the
-  prefix on both and the source limit on the utilities. Put utilities on elements you own.
+  Preflight with it — where Preflight stays off, import the
+  theme and the utilities separately, each into its layer, with the prefix on
+  both and the source limit on the utilities, followed by the scoped
+  `@source` lines:
+
+  ```css
+  @layer theme, base, components, utilities;
+  @import "tailwindcss/theme.css" layer(theme) prefix(tw);
+  @import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+  ```
+
+  Without the `layer()` assignments the utilities are unlayered and override
+  existing styles by specificity. Put utilities on elements you own.
 - **A third-party component gets no utilities on its internals.** Its host
   element may take placement utilities only (margin, flex or grid placement,
   width).

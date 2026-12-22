@@ -82,8 +82,8 @@ management); it is available with or without the library.
   registers it (`scss` → *Styles folder hierarchy*). Nothing still used
   outside the scope goes.
 - Utility classes do not restyle what remains: the library's styles sit outside
-  every cascade layer, so for a property both set its normal declaration wins
-  over the utility (`tailwind` → *Beside other stylesheets*).
+  every cascade layer, so for a property both set with normal declarations
+  the library's wins over the utility (`tailwind` → *Beside other stylesheets*).
 - Compare before and after with `browser-verification`, at every breakpoint and
   with the keyboard.
 - The packages leave last: `@angular/material` cannot be uninstalled while
@@ -93,7 +93,7 @@ management); it is available with or without the library.
 | Library control | Native target |
 |---|---|
 | `mat-form-field`, `mat-label`, `matInput`, `mat-error` | `<label for>` + `<input>` / `<textarea>`; the error is text linked with `aria-describedby`, with `aria-invalid` on the field |
-| `mat-button`, `mat-raised-button`, `mat-icon-button` | the same element without the directive: a `<button>` keeps its `type` (`submit`, `reset` or `button`), an `<a>` stays an `<a href>` — the library made a `[disabled]` anchor inert, a native anchor has no disabled state, so render a disabled link as text without `href`; an icon-only button needs an accessible name |
+| `mat-button`, `mat-raised-button`, `mat-icon-button` | the same element without the directive: a `<button>` keeps its `type` (`submit`, `reset` or `button`), an `<a>` stays an `<a href>` — the library made a `[disabled]` anchor inert, a native anchor has no disabled state, so render a disabled link as `<a role="link" aria-disabled="true">` with its name, no `href` and no activation handler; an icon-only button needs an accessible name |
 | `mat-select`, `mat-option` | `<select>` + `<option>` |
 | `mat-checkbox`, `mat-radio-group`, `mat-radio-button` | `<input type="checkbox">` / `<input type="radio">` in a `<fieldset>` with a `<legend>` |
 | `mat-button-toggle` | radio inputs, or `<button aria-pressed>` |

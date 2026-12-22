@@ -1,6 +1,6 @@
 ---
 name: angular
-description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or the TypeScript side of templates, including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and tailwind.
+description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or the TypeScript side of templates, including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and the skill of the project's styling technology.
 ---
 
 # Angular
@@ -10,8 +10,8 @@ description: Angular authoring conventions, written modern-first for Angular 20+
 > owns everything that is true *because of Angular*: the component model, member
 > visibility, artifact suffixes, lifecycle hooks, templates, RxJS and forms.
 > It names no component library and no stylesheet language: the examples use
-> the app's own components, and a legacy library has a skill of its own that
-> loads when its imports are touched.
+> the app's own components, and a component library has a skill of its own
+> that loads when the project depends on it.
 
 Written modern-first for **Angular 20+**: signals, standalone, `inject()`,
 control-flow blocks. Notes marked *(NgModule projects)* apply only when the repo
@@ -244,11 +244,12 @@ input, not only cleanup on destroy.
 ## Component styling
 
 What goes *into* a stylesheet or a `class` attribute belongs to
-`frontend-styling` and `tailwind`. What Angular adds:
+`frontend-styling` and the skill of the project's styling technology. What
+Angular adds:
 
-- **A new component's stylesheet is `.css`, or absent** when utility classes in
-  the template cover it. Where the schematics still default to another
-  language, generate with `--style css` or `--style none`.
+- **A new component's stylesheet is in the language the project's stylesheets
+  already use** (`frontend-styling` → *The project's stack decides*) — the
+  schematics default in `angular.json` normally says which.
 - **State is a class binding** — `[class.selected]="isSelected()"`, or `[class]`
   bound to a `computed()`. No `[style.x]`, `[ngStyle]` or `style="…"`.
 - **A class the component always needs goes on its host** —

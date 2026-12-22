@@ -34,8 +34,8 @@ reporting the change as done.
      `prefers-reduced-motion: reduce`; say so when the tooling can't.
    - Markup moved between components: re-measure it — a style rule left behind
      silently stops matching.
-7. **A migrated screen is compared with itself.** When a component moves from a
-   legacy stylesheet or component library to native elements and CSS, capture
+7. **A migrated screen is compared with itself.** When a component moves from
+   one styling technology or component library to another, capture
    it on the base branch and on the change at the same widths and states
    (default, hover, focus, invalid, disabled), and under one non-default theme
    where the project has themes. The migration is right when the differences

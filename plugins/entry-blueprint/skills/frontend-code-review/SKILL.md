@@ -19,9 +19,9 @@ without them checks nothing but what you remember.
 | `.ts` | `typescript` |
 | components, services, directives, pipes, interceptors, guards, resolvers, templates | `angular` |
 | `.html`, `.css` | `frontend-styling` |
-| utility classes in a template, the theme | `tailwind` |
+| utility classes in a template, the theme — in a project with Tailwind installed | `tailwind` |
 | `.scss` | `scss` |
-| the legacy component library — its imports and elements, or the Entry and Formly components built on it | `angular-material` |
+| the component library's imports and elements, or the Entry and Formly components built on it — in a project that depends on it | `angular-material` |
 | user-facing UI | `a11y` |
 | Playwright specs — decided solely by `generating-e2e-tests` → *What counts as a Playwright spec* | `generating-e2e-tests` |
 | every other spec | `angular-testing` |
@@ -85,11 +85,14 @@ Check each step against the loaded skill, not from memory.
    went, tokens, vendor overrides, encapsulation, combinators, class naming.
    Check the diff against `frontend-styling` → *Before you finish* (and
    `tailwind` for utilities) — those lists are the authority; do not re-derive
-   them from memory here. **New styling in a legacy technology is a finding**:
-   a new `.scss` file (`scss` → *Status*), or a retired component library
-   entering a component that did not use it (`angular-material` → *In review*,
-   which also lists what is not a finding). A UI change should say how it was
-   checked in a browser (`browser-verification`).
+   them from memory here. **Leaving the project's stack is a finding** unless
+   the user asked for that migration and the change stays inside its scope
+   (`frontend-styling` → *The project's stack decides*): a native `.css` file
+   or utility classes in an SCSS project, Tailwind added to a project without
+   it, a hand-built native control in a project on a component library. New
+   code written in the project's existing stack is never a finding for that
+   reason. A UI change should say how it was checked in a browser
+   (`browser-verification`).
 9. **Tests** — is the new behaviour covered, do the tests branch, can they fail,
    are they deterministic? Judge an e2e spec by `generating-e2e-tests`, not
    `angular-testing` — its run-unique randomized keys, suite layout and timeout

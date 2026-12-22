@@ -19,14 +19,11 @@ unless the host project has adopted the rule as its own standard.
 
 - Conform to [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). Go beyond
   minimum conformance where it meaningfully improves usability.
-- **Native HTML first.** A native element brings its role, name, state and
-  keyboard behaviour with it; reach for it before anything built by hand.
-- **Reuse the project's shared component for a pattern it already solves**
-  (a dialog, a tab set, a combobox) rather than building a second one. If
-  unsure, copy an existing usage in the repo. The result must still have a
-  correct accessible name/role/value, keyboard behaviour, focus management,
-  visible label and sufficient contrast.
-- **Prefer native HTML over ARIA.** Add ARIA
+- **Use the project's component library's patterns.** Do not recreate a component
+  it already provides. If unsure, copy an existing usage in the repo. The result
+  must still have a correct accessible name/role/value, keyboard behaviour, focus
+  management, visible label and sufficient contrast.
+- **No library component for the job? Prefer native HTML over ARIA.** Add ARIA
   only when native semantics cannot express it — never onto an element whose
   native semantics already work (`required`, not `aria-required`, on an
   `<input>`; `aria-required` only where the control cannot take the native
@@ -236,7 +233,7 @@ screen reader pass).
 
 ## Project delta
 
-- Which shared components the project already has, and therefore which
-  patterns are off-limits to reimplement.
+- Which component library is in use, and therefore which patterns are
+  off-limits to reimplement.
 - Where the colour tokens live and whether a dark or high-contrast theme exists.
 - Any a11y linting or automated audit already running in CI.

@@ -1,20 +1,24 @@
 ---
 name: tailwind
-description: How Tailwind CSS utility classes are used at Enigmatry — utilities in templates, complete class names, theme tokens instead of arbitrary values, variants for state and breakpoints, no @apply, the theme as the single token source, and how utilities coexist with legacy stylesheets. Use this when writing or reviewing utility classes in a template, the theme, or the global CSS entry. Builds on frontend-styling, which decides whether a style is a utility at all.
+description: How Tailwind CSS utility classes are used at Enigmatry — utilities in templates, complete class names, theme tokens instead of arbitrary values, variants for state and breakpoints, no @apply, the theme as the single token source, and how utilities coexist with other stylesheets during a migration. Use this when writing or reviewing utility classes in a template, the theme, or the global CSS entry, in a project that has Tailwind installed. A project without Tailwind does not get it unless the user asks for that migration and scopes it. Builds on frontend-styling.
 ---
 
 # Tailwind CSS
 
-> Read `frontend-styling` first — it owns markup, native CSS and *Where a style
-> goes*. This file carries only what is true because of Tailwind.
+> Read `frontend-styling` first — it owns markup, the technology-neutral
+> styling rules and *The project's stack decides*. This file carries only what
+> is true because of Tailwind.
 
 ## Before you write a utility
 
 - **The project's `package.json` is the authority for whether, and which,
-  Tailwind is installed.** If `tailwindcss` is not listed, no utility class
-  generates anything: say so and stop — do not write utilities that silently do
-  nothing, and do not hand-write CSS that imitates them. Installing it is a
-  change of its own.
+  Tailwind is installed.** If `tailwindcss` is not listed, this project does
+  not use Tailwind and this skill does not apply: write the feature — a new
+  one included — in the stack the project has. Do not write utility classes,
+  do not hand-write CSS that imitates them, and do not install or propose
+  Tailwind. Introducing it is a migration, done only when the user explicitly
+  asks for it and defines the scope (`frontend-styling` → *The project's stack
+  decides*).
 - **Look up the installed major's documentation instead of writing from
   memory** — class names, variants and the configuration format changed between
   majors. Everything below assumes the CSS-first configuration of Tailwind 4
@@ -42,10 +46,10 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
 - **Responsive variants are mobile-first**: the bare utility is the smallest
   screen, `sm:`/`lg:`… add from that width up. Never a `max-*:` variant to undo
   a wider style.
-- **No `!` important modifier.** `frontend-styling` → *Selectors and the
-  cascade* says what to do when a legacy rule wins.
-- **No `@apply`.** A repeated cluster of utilities is a component
-  (`frontend-styling` → *Where a style goes*); a rule that needs real CSS is
+- **No `!` important modifier.** `frontend-styling` → *Native CSS* says what to
+  do when an unlayered rule wins.
+- **No `@apply`.** A repeated cluster of utilities is a missing component —
+  extract it; a rule that needs real CSS is
   written as CSS with `var(--token)`. A project-wide single-purpose class is
   declared with `@utility`, so variants work on it.
 - **Keep a class list readable**: order it layout → box model → typography →
@@ -59,7 +63,7 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
   `bg-accent`, `var(--color-accent)`), which is how hand-written CSS and
   utilities stay on the same values.
 - **In a migration, tokens mirror the existing design — they do not redesign
-  it.** A token takes its value from the legacy token it replaces, and the
+  it.** A token takes its value from the existing token it replaces, and the
   breakpoints are the project's existing ones.
 - **Name by role**: `--color-accent`, `--color-status-warning`, not
   `--color-orange`. Do not keep the default palette beside the project's
@@ -70,17 +74,20 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
 - A token is added in the change that first needs it. Do not pre-populate the
   theme.
 
-## Living beside legacy stylesheets
+## Beside other stylesheets, during a scoped migration
 
-- **Everything Tailwind emits is inside a cascade layer; a legacy global
+Only inside the scope the user defined; outside it the previous stack stays as
+it is.
+
+- **Everything Tailwind emits is inside a cascade layer; an existing global
   stylesheet and a component library's own styles usually are not.** Unlayered
   rules win over layered ones regardless of specificity, so a utility on an
   element those rules also target will lose. Put utilities on elements you own.
 - **A third-party component gets no utilities on its internals.** Its host
   element may take placement utilities only (margin, flex or grid placement,
   width).
-- **An element is styled by utilities or by legacy classes, not both.** Migrate
-  the element whole.
+- **An element is styled by utilities or by the previous stack's classes, not
+  both.** Migrate the element whole.
 - **Whether Preflight (Tailwind's base reset) is imported is decided once, in
   the global CSS entry.** It restyles headings, lists and buttons app-wide,
   including on screens nobody migrated — never add or remove it inside a
@@ -90,6 +97,7 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
 
 - The installed Tailwind major, the global CSS entry that holds `@theme`, and
   whether Preflight is on.
-- The legacy token file a new theme token takes its value from.
+- In a migration: its agreed scope, and the existing token file a new theme
+  token takes its value from.
 - The white-label or theme classes, if any.
 - Whether a class-sorting formatter or a lint rule for utilities runs.

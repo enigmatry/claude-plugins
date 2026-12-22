@@ -1,9 +1,9 @@
 ---
 name: scss
-description: SCSS at Enigmatry — a legacy stylesheet language being retired in favour of native CSS and utility classes. Covers its status (no new .scss), when and how an existing stylesheet is converted, and the rules that still bind a file that stays SCSS — scss-foundation reuse, the global styles tree, the Sass module system, the shared Stylelint contract. Use this when editing or reviewing an existing .scss file, or converting one. New styling is frontend-styling and tailwind, not this.
+description: SCSS at Enigmatry, for projects whose stylesheets are SCSS — scss-foundation reuse, the global styles tree, the Sass module system, the shared Stylelint contract, SCSS unit tests, and how a file is converted to native CSS when the user has asked for that migration and scoped it. Use this when writing, editing or reviewing any .scss file. Technology-neutral markup and styling rules are frontend-styling; a project that uses SCSS stays on SCSS, for new styles too.
 ---
 
-# SCSS (legacy)
+# SCSS
 
 > Read `frontend-foundations` first, then `frontend-styling` — it owns markup,
 > class naming, selectors, tokens, values and responsive principles for every
@@ -11,31 +11,22 @@ description: SCSS at Enigmatry — a legacy stylesheet language being retired in
 > file is SCSS. `frontend-styling` does not describe SCSS; this file points to
 > it, never the reverse.
 
-Distilled from Enigmatry's internal **Sass Coding Standard**. For the files
-that remain SCSS that standard is still the source of truth; when it and this
-file disagree on how SCSS is written, the standard wins.
+Distilled from Enigmatry's internal **Sass Coding Standard** (sections: SMACSS,
+General Conventions, File/Folder Hierarchy, Stylelint, Accessibility). For
+Enigmatry developers that standard is the source of truth; when it and this
+file disagree, the standard wins.
 
-## Status
+## A project on SCSS stays on SCSS
 
-SCSS is being retired in favour of native CSS and utility classes
-(`frontend-styling`, `tailwind`). A repo may keep most of its styles in SCSS
-for a long time, so these are maintenance rules.
+- **New styles in an SCSS project are SCSS** — a new component, feature or
+  module gets a `.scss` file like its neighbours. Do not add a native `.css`
+  file, utility classes or a utility framework beside them.
+- **Converting SCSS to another technology is a migration**, done only when the
+  user explicitly asks for it and defines the scope (`frontend-styling` → *The
+  project's stack decides*). Never convert a file as a side effect of another
+  change, and never suggest it instead of the work asked for.
 
-- **No new `.scss` file**, partial, mixin, function or Sass variable, and no
-  new use of `@enigmatry/scss-foundation`. Do not extend the foundation
-  library for an application's need — do not invest in the layer that is
-  leaving.
-- **A small change to an existing `.scss` file stays SCSS** and follows this
-  file. Do not convert a file as a drive-by in an unrelated change.
-- **Convert when the change already rewrites most of the component's styles**,
-  or moves the component off a legacy component library: replace the file with
-  `.css` and/or utilities in that change.
-- **A component has one stylesheet language.** Never a `.scss` and a `.css`
-  side by side for the same component, and never a half-converted file.
-- **Delete what a conversion orphans** in the same change — a partial, mixin or
-  variable with no remaining user.
-
-## Converting a file
+## Converting a file — inside a scoped migration only
 
 1. Resolve every Sass variable to its token (a custom property); add the token
    when it is missing, with the value of the Sass variable it replaces.
@@ -43,20 +34,26 @@ for a long time, so these are maintenance rules.
    `@media (width >= …)`. The foundation's mixins are already `min-width`, so
    the order of rules does not change.
 3. Expand each remaining mixin, `@extend` and generated loop into what it
-   produces — or into utilities — per `frontend-styling` → *Native CSS, not a
-   preprocessor*.
-4. Point the component at the new file (or at none) and delete the `.scss`.
-5. Compare the screen before and after at each breakpoint with
+   produces — or into utilities — per `frontend-styling` → *Native CSS*.
+4. Point the component at the new file (or at none) and delete the `.scss`. A
+   component has one stylesheet language: never a `.scss` and a `.css` side by
+   side, never a half-converted file.
+5. Delete what the conversion orphans — a partial, mixin or variable with no
+   remaining user — but nothing still used outside the scope.
+6. Compare the screen before and after at each breakpoint with
    `browser-verification`: the conversion is correct when nothing moved.
 
-## Reuse in a file that stays SCSS
+## Reuse before you write
 
-**Before writing a declaration by hand, check whether the installed
-`@enigmatry/scss-foundation` already exports it**
-(`node_modules/@enigmatry/scss-foundation/src`).
+**Before writing any mixin, function, utility class or breakpoint, enumerate
+what the installed `@enigmatry/scss-foundation` actually exports**
+(`node_modules/@enigmatry/scss-foundation/src`). Adding a near-duplicate
+locally is the most common styling mistake in these repos.
 `references/scss-foundation-catalog.md` is a non-normative orientation
-snapshot — the installed package is the authority. Use what the file already
-uses; do not add a near-duplicate locally.
+snapshot of the catalogue — the installed package is the authority.
+
+If something is *almost* right, extend it in `scss-foundation` (with a test) —
+do not fork it into a component.
 
 ## Selectors under the shared Stylelint config
 
@@ -76,8 +73,8 @@ uses; do not add a near-duplicate locally.
   needing an extra pseudo-class (the `.sr-only` pattern in `a11y`) and a
   sass-true assertion block.
 - Allowed units are the config's list: `px`, `%`, `em`, `rem`, `vw`, `deg`,
-  `ms`, `s`. `fr`, `vh`/`dvh` and `ch` are not on it — in an SCSS file, do not
-  disable the rule at the call site.
+  `ms`, `s`. `fr`, `vh`/`dvh` and `ch` are not on it — if a layout needs one,
+  extend the shared config rather than disabling the rule at the call site.
 - `max-width` queries are disallowed by the config; breakpoints go through the
   foundation's `responsiveness` module (`apply-on()`, `show-on-mobile()`,
   `show-on-tablet()`), never a literal.
@@ -87,7 +84,7 @@ uses; do not add a near-duplicate locally.
 `frontend-styling` → *Third-party styles* sets the rule. In an SCSS tree the
 overrides stylesheet is `styles/partials/vendors/overrides/`, one folder per
 library. **Never `::ng-deep`**, `/deep/` or `>>>` — the shared Stylelint config
-tolerates it for old code; that is not permission.
+tolerates it for legacy code; that is not permission.
 
 ## Styles folder hierarchy
 
@@ -109,14 +106,15 @@ only-`main.scss`-compiles rule and the `_index.scss` convention.
 
 ## SCSS unit tests
 
-A changed **public** mixin or function in a library with a sass-true suite
-needs its test updated — see `references/scss-unit-tests.md`. Application
+A new **public** mixin or function in a library with a sass-true suite needs a
+test — see `references/scss-unit-tests.md`. Application
 component styles are not unit tested.
 
 ## Before you finish
 
-Stylelint clean; nothing new added to the SCSS layer; no `::ng-deep`; no vendor
-class targeted outside `vendors/overrides/`; and the `frontend-styling` and
+Stylelint clean, plus what it cannot check: it came from `scss-foundation` or a
+token rather than a literal; no `::ng-deep`; no vendor class targeted outside
+`vendors/overrides/`; no other stylesheet technology introduced; and the `frontend-styling` and
 `a11y` checks still pass.
 
 ## Project delta

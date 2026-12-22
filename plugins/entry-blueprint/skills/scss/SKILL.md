@@ -37,8 +37,18 @@ file disagree, the standard wins.
 2. Replace each breakpoint mixin with the matching utility variant or
    `@media (width >= …)`. The foundation's mixins are already `min-width`, so
    the order of rules does not change.
-3. Expand each remaining mixin, `@extend` and generated loop into what it
-   produces — or into utilities — per `frontend-styling` → *Native CSS*.
+3. Replace every remaining Sass feature with its native form
+   (`frontend-styling` → *Native CSS* holds the rules for the result):
+
+   | Sass | Native |
+   |---|---|
+   | nesting | native nesting — `&` is required to attach to the parent |
+   | a mixin, `@extend` | what it produces, written out; or a shared class or selector list |
+   | `@for` / `@each` class families | the classes written out, or utilities that already exist |
+   | arithmetic | `calc()`, `clamp()`, `min()`, `max()` |
+   | `rgba($color, .5)` on an opaque colour | `color-mix(in oklch, var(--token) 50%, transparent)` |
+   | `transparentize()`, `darken()`, `lighten()`, any other colour function | a token holding the colour Sass computed — a `color-mix()` does not reproduce a subtractive alpha or an HSL lightness change |
+   | `@use`, partials | `@import` at the top of the file; `@layer` to order what it brings in |
 4. Point the component at the new file (or at none) and delete the `.scss`. A
    component has one stylesheet language: never a `.scss` and a `.css` side by
    side, never a half-converted file.

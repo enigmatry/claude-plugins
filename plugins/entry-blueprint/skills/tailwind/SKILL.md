@@ -84,14 +84,20 @@ it is.
 
 - **Everything Tailwind emits is inside a cascade layer; an existing global
   stylesheet and a component library's own styles usually are not.** For a
-  property both set, the unlayered rule wins regardless of specificity, so a
-  utility on an element those rules also target will lose.
+  property both set with normal declarations, the unlayered rule wins
+  regardless of specificity, so a utility on an element those rules also
+  target will lose.
 - **Utilities are global, so check for name collisions before the first one
   ships.** An existing class such as `.hidden` or `.container` on a screen
   outside the scope gains Tailwind's declarations as soon as that utility is
-  generated. Where names collide, import Tailwind with a prefix
-  (`@import "tailwindcss" prefix(tw)`) and limit detection to the migrated
-  folders (`source(none)` plus `@source`). Put utilities on elements you own.
+  generated. Where names collide, give Tailwind a prefix (`prefix(tw)`) and
+  limit detection to the migrated folders (`source(none)` plus `@source`).
+  Two consequences: utilities are then written `tw:flex`, and theme variables
+  are emitted as `--tw-color-accent`, so hand-written CSS reads
+  `var(--tw-color-accent)`. And the one-line `@import "tailwindcss"` brings
+  Preflight with it — where Preflight stays off, import
+  `tailwindcss/theme.css` and `tailwindcss/utilities.css` separately, with the
+  prefix on both and the source limit on the utilities. Put utilities on elements you own.
 - **A third-party component gets no utilities on its internals.** Its host
   element may take placement utilities only (margin, flex or grid placement,
   width).

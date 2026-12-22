@@ -21,8 +21,8 @@ much as for edits.** A stack is the stylesheet language, the utility framework
 if any, and the component library if any; read it from `package.json` and the
 existing stylesheets and templates, not from preference.
 
-- A project whose stylesheets are SCSS gets SCSS — never a native `.css` file
-  beside them.
+- A project whose stylesheets are written in a preprocessor keeps writing in
+  it — never a native `.css` file beside them.
 - A project without a utility framework does not get one — nor classes written
   to imitate one. The utility classes its own stack already ships stay in use.
 - A project built on a component library gets that library's components for
@@ -162,18 +162,17 @@ Applies where the project's stylesheets are native `.css` — by its own choice,
 or inside a migration the user scoped. It does not apply to a project on a
 preprocessor.
 
-| Instead of | Write |
-|---|---|
-| a preprocessor variable | a custom property, read with `var(--name)` |
-| preprocessor nesting | native nesting — `&` is required to attach to the parent (`&.selected`, `&:hover`) |
-| a mixin or `@extend` | a utility class, a shared class, or a selector list — native CSS has no mixin, so do not imitate one |
-| an alpha helper (`rgba($color, .5)`, `transparentize()`) | `color-mix(in oklch, var(--color-accent) 50%, transparent)` |
-| `darken()`, `lighten()` | a token holding the resulting shade — mixing with black or white does not reproduce Sass's lightness change, so take the computed colour |
-| preprocessor arithmetic | `calc()`, `clamp()`, `min()`, `max()` |
-| generated class families (`@for`, `@each`) | the classes written out, or a utility scale that already has them |
-| breakpoint mixins | `@media (width >= 48rem)`, or a `@container` query when the component's own width is what matters |
-| partials and `@use` | `@import` at the top of the file, bundled by the build; `@layer` to order what it brings in |
-
+- **Native features only** — no preprocessor feature brought back through a
+  plugin. Nesting is native: `&` is required to attach to the parent
+  (`&.selected`, `&:hover`). There is no mixin, so do not imitate one: share a
+  class or a selector list.
+- **Derived values are computed by the browser**: `calc()`, `clamp()`,
+  `min()`, `max()`; a translucent variant of an opaque token is
+  `color-mix(in oklch, var(--color-accent) 50%, transparent)`.
+- **Queries use range syntax** — `@media (width >= 48rem)` — or a `@container`
+  query when the component's own width is what matters.
+- **Files are combined with `@import`** at the top of the file, bundled by the
+  build.
 - **Tokens are custom properties** (`--color-accent`), read with `var()`. A
   breakpoint is the one place a literal is allowed, because a custom property
   cannot be read in a media query — use only the project's defined ones.

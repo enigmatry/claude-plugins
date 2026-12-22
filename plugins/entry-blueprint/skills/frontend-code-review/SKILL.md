@@ -21,7 +21,7 @@ without them checks nothing but what you remember.
 | `.html`, `.css` | `frontend-styling` |
 | utility classes in a template, the theme, the global CSS entry — in a project with Tailwind installed | `tailwind` |
 | `.scss` | `scss` |
-| the component library's imports and elements, or the Entry and Formly components built on it — in a project that depends on it | `angular-material` |
+| the component library's imports, elements and attribute directives, or the Entry and Formly components built on it — in a project that depends on it | `angular-material` |
 | user-facing UI | `a11y` |
 | Playwright specs — decided solely by `generating-e2e-tests` → *What counts as a Playwright spec* | `generating-e2e-tests` |
 | every other spec | `angular-testing` |

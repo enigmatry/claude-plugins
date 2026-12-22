@@ -77,11 +77,13 @@ management); it is available with or without the library.
 - Generated grids and forms are not migrated by hand; a screen that hosts one
   keeps the library until the generator changes.
 - When the last user of a control in the app is gone, remove that control's
-  rules from the library's overrides stylesheet in that change, and the file
-  only once it is empty — nothing still used outside the scope.
+  rules from the library's overrides stylesheet and its module import in that
+  change. Delete the file only once it is empty, together with the line that
+  registers it (`scss` → *Styles folder hierarchy*). Nothing still used
+  outside the scope goes.
 - Utility classes do not restyle what remains: the library's styles sit outside
-  every cascade layer and win over any utility (`tailwind` → *Beside other
-  stylesheets*).
+  every cascade layer, so for a property both set its normal declaration wins
+  over the utility (`tailwind` → *Beside other stylesheets*).
 - Compare before and after with `browser-verification`, at every breakpoint and
   with the keyboard.
 - The packages leave last: `@angular/material` cannot be uninstalled while
@@ -91,7 +93,7 @@ management); it is available with or without the library.
 | Library control | Native target |
 |---|---|
 | `mat-form-field`, `mat-label`, `matInput`, `mat-error` | `<label for>` + `<input>` / `<textarea>`; the error is text linked with `aria-describedby`, with `aria-invalid` on the field |
-| `mat-button`, `mat-raised-button`, `mat-icon-button` | the same element without the directive: a `<button>` keeps its `type` (`submit`, `reset` or `button`), an `<a>` stays an `<a href>`; an icon-only button needs an accessible name |
+| `mat-button`, `mat-raised-button`, `mat-icon-button` | the same element without the directive: a `<button>` keeps its `type` (`submit`, `reset` or `button`), an `<a>` stays an `<a href>` — the library made a `[disabled]` anchor inert, a native anchor has no disabled state, so render a disabled link as text without `href`; an icon-only button needs an accessible name |
 | `mat-select`, `mat-option` | `<select>` + `<option>` |
 | `mat-checkbox`, `mat-radio-group`, `mat-radio-button` | `<input type="checkbox">` / `<input type="radio">` in a `<fieldset>` with a `<legend>` |
 | `mat-button-toggle` | radio inputs, or `<button aria-pressed>` |

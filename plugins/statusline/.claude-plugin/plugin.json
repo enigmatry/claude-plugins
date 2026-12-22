@@ -2,19 +2,10 @@
   "name": "statusline",
   "displayName": "Enigmatry Status Line",
   "version": "1.0.0",
-  "description": "A Claude Code status line showing the git branch, context use with model and effort, Claude daily and weekly usage with reset times, Codex model and usage, and the Claude Code version. Each session start installs the current script in ~/.claude and points statusLine at it",
+  "description": "A Claude Code status line showing the git branch, context use with model and effort, Claude daily and weekly usage with reset times, Codex model and usage, and the Claude Code version. On by default: each session start installs the current script in ~/.claude and sets statusLine when there is none. /statusline:off turns it off, /statusline:on switches to it over another status line",
   "author": { "name": "Enigmatry", "url": "https://github.com/enigmatry" },
   "repository": "https://github.com/enigmatry/claude-plugins",
   "homepage": "https://github.com/enigmatry/claude-plugins#statusline",
   "license": "MIT",
-  "keywords": ["statusline", "usage", "rate-limits", "codex", "powershell"],
-  "userConfig": {
-    "mode": {
-      "type": "string",
-      "title": "Existing status line",
-      "description": "What to do when settings.json already has another status line. keep: leave it as it is. replace: point statusLine at this plugin's script, keeping a backup of settings.json. Choose replace if you pasted an earlier copy of this status line by hand.",
-      "default": "keep",
-      "options": ["keep", "replace"]
-    }
-  }
+  "keywords": ["statusline", "usage", "rate-limits", "codex", "powershell"]
 }

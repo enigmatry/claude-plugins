@@ -11,7 +11,7 @@
     {
       "name": "statusline",
       "source": "./plugins/statusline",
-      "description": "Optional, per developer: a status line with the git branch, context use, Claude daily and weekly usage with reset times, Codex model and usage, and the Claude Code version, installed and kept up to date in ~/.claude"
+      "description": "Optional, per developer: a status line with the git branch, context use, Claude daily and weekly usage with reset times, Codex model and usage, and the Claude Code version, installed and kept up to date in ~/.claude. On by default; /statusline:off turns it off"
     }
   ]
 }

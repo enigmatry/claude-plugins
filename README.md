@@ -7,7 +7,7 @@ Claude Code plugin marketplace by [Enigmatry](https://github.com/enigmatry).
 | Plugin | For | Scope |
 |---|---|---|
 | [`entry-blueprint`](#entry-blueprint) | Projects built on the Enigmatry Entry Blueprint: skills, hooks and MCP servers | Project, shared through the repository |
-| [`statusline`](#statusline) | Any developer: a status line with usage and reset times | User, each developer's own choice |
+| [`statusline`](#statusline) | Any developer: a status line with usage and reset times, on by default, `/statusline:off` to turn it off | User, each developer's own choice |
 
 ### entry-blueprint
 
@@ -191,39 +191,48 @@ claude plugin marketplace add enigmatry/claude-plugins
 claude plugin install statusline@enigmatry --scope user
 ```
 
-It needs Claude Code 2.1.271 or later, PowerShell 7 (`pwsh`) on `PATH`, on
-Windows, macOS or Linux, and `git` for the branch segment. An older Claude Code
-cannot load the plugin.
+It needs PowerShell 7 (`pwsh`) on `PATH`, on Windows, macOS or Linux, and `git`
+for the branch segment.
 
-Claude Code asks for one option, **Existing status line**, when the plugin is
-enabled:
+The status line is on by default, and it never takes the place of one you
+already have:
 
-- `keep` (default): a `statusLine` already in your `settings.json` stays. The
-  plugin's status line is used only when you have none.
-- `replace`: `statusLine` is pointed at the plugin's script. Choose this if you
-  pasted an earlier copy of this status line by hand.
+| Your `settings.json` | After the next session start |
+|---|---|
+| has no `statusLine` | The plugin's status line is on. Claude says so in one line, with how to turn it off |
+| has another `statusLine` | Yours stays. Claude says once that `/statusline:on` switches to the plugin's |
 
-Change it later through `/plugin`, or in
-`pluginConfigs["statusline@enigmatry"].options.mode` in `~/.claude/settings.json`.
+#### Turn it off or on
+
+Type these in Claude Code:
+
+| Command | What it does |
+|---|---|
+| `/statusline:off` | Turns the status line off and keeps it off, through later sessions and plugin updates. The `statusLine` you had before comes back; without one, the key is removed. The installed script is deleted |
+| `/statusline:on` | Turns it on, also over another status line, which is remembered for `/statusline:off`. Use it too if you pasted an earlier copy of this status line by hand |
+
+Both take effect in the running session, because Claude Code reloads
+`settings.json` by itself.
+
+To turn it off before it ever shows, run `/statusline:off` in the first session
+after the install. Disabling or uninstalling the plugin does not turn the
+status line off, because nothing runs to undo the setting: run
+`/statusline:off` first.
 
 #### What it changes on your machine
 
-Claude Code reads `statusLine` from settings, not from a plugin, so a SessionStart hook sets it
-up in your Claude Code user folder (`~/.claude`, or `CLAUDE_CONFIG_DIR`):
+Claude Code reads `statusLine` from settings, not from a plugin, so a
+SessionStart hook sets it up in your Claude Code user folder (`~/.claude`, or
+`CLAUDE_CONFIG_DIR`):
 
-- it copies the script to `enigmatry-statusline.ps1`, and copies it again
-  whenever the plugin ships another version. The file belongs to the plugin:
-  an edit made there is overwritten by the next update;
-- it sets `statusLine` in `settings.json` according to the option above. Every
-  other key is kept, and the previous file is saved beside it as
-  `settings.json.bak-<timestamp>`. A `settings.json` that is not valid JSON is
-  left as it is.
+| File | Change |
+|---|---|
+| `enigmatry-statusline.ps1` | The script, copied again whenever the plugin ships another version. It belongs to the plugin: an edit made there is overwritten by the next update |
+| `settings.json` | Only the `statusLine` key, as described above. The previous file is saved beside it as `settings.json.bak-<timestamp>`. A file that is not valid JSON is left as it is |
+| `enigmatry-statusline.json` | Whether you turned the status line off, and the `statusLine` to put back |
 
-Claude says so in one line when either happened. Claude Code reloads
-`settings.json` by itself, so the status line appears in the same session.
-
-To have your own variant, copy the script under another name, point
-`statusLine` at the copy and set the option to `keep`.
+To have your own variant, copy the script under another name and point
+`statusLine` at the copy; the plugin then leaves it alone.
 
 #### Updates and removal
 
@@ -234,11 +243,14 @@ itself and the next session start installs its script. To update on demand:
 claude plugin update statusline@enigmatry
 ```
 
-To remove it, uninstall the plugin and delete `enigmatry-statusline.ps1` from
-the user folder. If `statusLine` in `settings.json` points at that file, remove
-the key, or put back the `statusLine` you had before from the
-`settings.json.bak-<timestamp>` copy. A `statusLine` of your own that the
-plugin kept needs no change.
+To remove it, run `/statusline:off`, then uninstall:
+
+```sh
+claude plugin uninstall statusline@enigmatry
+```
+
+`enigmatry-statusline.json` and the `settings.json.bak-<timestamp>` copies stay
+in the user folder; delete them if you like.
 
 #### Changing the status line
 
@@ -253,7 +265,8 @@ operators, so that it also runs on Windows PowerShell 5.1. To render it:
 ```
 
 It must print one line. `Install-StatusLine.ps1 -ClaudeHome <empty folder>`
-runs the session-start hook against a scratch folder in place of `~/.claude`.
+runs the session-start hook against a scratch folder in place of `~/.claude`;
+add `-Action On` or `-Action Off` for what the two commands do.
 
 ## Installation
 

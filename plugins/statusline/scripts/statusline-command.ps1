@@ -1,8 +1,8 @@
-# Runs on Windows PowerShell 5.1 as well as pwsh 7: the ?. and ?? operators would break the 5.1 parse.
-
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$rawInput = [Console]::In.ReadToEnd()
+# Claude Code sends the payload as UTF-8; [Console]::In decodes it with the console code page and garbles paths.
+$stdinReader = New-Object System.IO.StreamReader([Console]::OpenStandardInput(), [System.Text.Encoding]::UTF8)
+$rawInput = $stdinReader.ReadToEnd()
 $parsedData = $null
 try {
     $parsedData = $rawInput | ConvertFrom-Json

@@ -228,10 +228,17 @@ SessionStart hook sets it up in your Claude Code user folder (`~/.claude`, or
 
 | File | Change |
 |---|---|
-| `enigmatry-statusline.ps1` | The script, copied again whenever the plugin ships another version. It belongs to the plugin: an edit made there is overwritten by the next update |
+| `enigmatry-statusline.ps1` | The script, copied again whenever it differs from the one the plugin ships. It belongs to the plugin: an edit made there is overwritten when the next session starts |
 | `settings.json` | Only the `statusLine` key, as described above. The previous file is saved beside it as `settings.json.bak-<timestamp>`. A file that is not valid JSON is left as it is |
 | `enigmatry-statusline.json` | Whether you turned the status line off, and the `statusLine` to put back |
 | `enigmatry-statusline.lock` | Empty; held while the plugin changes the files above, so that two sessions do not do it at once |
+
+On a machine with the Codex CLI, the status line also keeps what it last read
+in `statusline-rollout-cache.json` and, when it has to fall back to the Codex
+logs, `statusline-sqlite-cache.json`, both in `~/.codex`.
+
+The hook runs when a session starts or is resumed, not on `/clear` or a
+compaction.
 
 To have your own variant, copy the script under another name and point
 `statusLine` at the copy; the plugin then leaves it alone.
@@ -251,15 +258,15 @@ To remove it, run `/statusline:off`, then uninstall:
 claude plugin uninstall statusline@enigmatry
 ```
 
-`enigmatry-statusline.json` and the `settings.json.bak-<timestamp>` copies stay
-in the user folder; delete them if you like.
+`enigmatry-statusline.json`, `enigmatry-statusline.lock` and the
+`settings.json.bak-<timestamp>` copies stay in the user folder, and the two
+cache files in `~/.codex`; delete them if you like.
 
 #### Changing the status line
 
 Edit `plugins/statusline/scripts/statusline-command.ps1` and bump `version` in
 `plugins/statusline/.claude-plugin/plugin.json`; without a new version no
-machine picks the change up. Keep the script free of the `?.` and `??`
-operators, so that it also runs on Windows PowerShell 5.1. To render it:
+machine picks the change up. To render it:
 
 ```powershell
 '{"workspace":{"current_dir":"."},"context_window":{"used_percentage":40},"model":{"display_name":"Model"},"version":"0"}' |

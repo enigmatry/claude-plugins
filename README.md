@@ -22,7 +22,11 @@ vertical-slice projects built on the
 | `entry-blueprint:typescript` | Any TypeScript file: naming, type system, async/await, module boundaries |
 | `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()` |
 | `entry-blueprint:angular-testing` | Spec files on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
-| `entry-blueprint:frontend-styling` | `.html`/`.scss`: semantics, SMACSS naming, SCSS modules, tokens, breakpoints |
+| `entry-blueprint:frontend-styling` | Any template or stylesheet, whatever the stack: staying on the project's stack, semantics, tokens, class naming, selectors; native CSS where the project uses it |
+| `entry-blueprint:tailwind` | Projects with Tailwind installed: utility classes, the theme as token source |
+| `entry-blueprint:scss` | Projects on SCSS: scss-foundation, SCSS modules, Stylelint contract; converting a file in a scoped migration |
+| `entry-blueprint:angular-material` | Projects on Angular Material and the Entry/Formly components built on it: using and styling it; migrating a component in a scoped migration |
+| `entry-blueprint:browser-verification` | Checking a UI change in a real browser: flows, breakpoints, reflow, keyboard, before/after for a migrated screen |
 | `entry-blueprint:a11y` | UI components and templates: WCAG 2.2 Level AA |
 | `entry-blueprint:frontend-code-review` | Reviewing front-end code (a PR, diff, branch or named files): skill per file type, severity tiers, what not to flag |
 | `entry-blueprint:azure-devops-pipelines` | Azure DevOps pipeline YAML |
@@ -33,9 +37,16 @@ vertical-slice projects built on the
 | `entry-blueprint:baseline-security-audit` | A Baseline Security audit of the project (19 checks, OWASP Top 10:2025 and ASVS 5.0), optionally creating Jira stories; only when the request names Baseline Security |
 
 The front-end skills are layered so a rule lives in exactly one file:
-`frontend-foundations` is the base every other one points at; `typescript` is
+`frontend-foundations` is the base every code-authoring one points at
+(`browser-verification` is a procedure, not a rule set); `typescript` is
 deliberately framework-free; `angular` carries the framework delta and
-`angular-testing` the spec delta. Comment rules are not front-end only, so they
+`angular-testing` the spec delta. Styling is layered the same way: `frontend-styling` is technology-neutral,
+and each technology — `scss`, `tailwind`, `angular-material` — is described in
+exactly one skill that builds on it. **A project stays on the stack it has**:
+an Angular Material project builds new features with Angular Material, an SCSS
+project writes SCSS, and a project without Tailwind does not get it. Moving to
+native elements, native CSS or Tailwind happens only when the user explicitly
+asks for it and defines the scope. Comment rules are not front-end only, so they
 live in `code-comments`, which the front-end and .NET skills point to. The set
 picks a side in two places —
 `async/await` over single-value Observables, and **Vitest as the standard

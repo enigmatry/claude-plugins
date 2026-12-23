@@ -20,7 +20,7 @@ silently.
 ## Comments
 
 **Load `code-comments`** — it owns when a comment may be written, in `.ts`,
-`.html` and `.scss` as much as in `tsconfig` and the ESLint and Stylelint
+`.html` and stylesheets as much as in `tsconfig` and the ESLint and Stylelint
 configs. The front-end delta:
 
 - **A published package whose reference docs are generated from JSDoc** needs

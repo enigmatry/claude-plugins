@@ -17,7 +17,7 @@ server-side errors, or form configuration.
 Validation display reads form state directly in the template — that is the
 sanctioned exception to *no calls in a template* (`frontend-styling`), because
 classic form state is not a signal:
-`@if (form.controls.field.hasError('required')) { <mat-error>…</mat-error> }`.
+`@if (form.controls.field.hasError('required')) { <p class="field-error">…</p> }`.
 
 ## Server-side validation
 

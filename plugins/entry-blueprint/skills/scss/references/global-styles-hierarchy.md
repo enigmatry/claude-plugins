@@ -15,7 +15,7 @@ compiles** — every other file is a partial prefixed with `_`.
 | `partials/core/elements/` | base HTML-element styles — the **only** files with element selectors, and no class selectors in them |
 | `partials/polyfills/` | browser/device-specific styles — every `-moz-*` / `-webkit-*` rule belongs here |
 | `partials/vendors/libraries/` | vendor SCSS utilities used to generate global styles |
-| `partials/vendors/overrides/` | global vendor overrides — see the main skill → *Overriding vendor and framework styles* |
+| `partials/vendors/overrides/` | global vendor overrides — see the main skill → *Vendor overrides in the global tree* |
 
 **Every subfolder in `partials/` has an `_index.scss` containing only
 `@use`/`@forward`** for the files beside it — same as `main.scss`. That is what

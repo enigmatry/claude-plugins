@@ -1,228 +1,206 @@
 ---
 name: frontend-styling
-description: How HTML markup and SCSS are built at Enigmatry — SMACSS naming, scss-foundation reuse, vendor-override rules, design tokens and mobile-first breakpoints under the shared Stylelint contract. Use this when writing or reviewing any .html template, .scss or .css file. What that markup must achieve for users — contrast, keyboard, labels, reflow — belongs to a11y.
+description: How markup and stylesheets are built at Enigmatry, whatever the project's stack — staying on the stack the project already uses, semantic markup, design tokens instead of literals, class naming, selectors and the cascade, mobile-first layout, third-party styles — plus the rules for native CSS in a project that uses it. Use this when writing or reviewing any .html template or stylesheet. What is specific to one stylesheet language, utility framework or component library lives in that technology's own skill; what the markup must achieve for users — contrast, keyboard, labels, reflow — in a11y.
 ---
 
-# Front-End Styling — HTML & SCSS
+# Front-End Styling
 
 > Read `frontend-foundations` first. This file owns **how** markup and
-> stylesheets are built; `a11y` owns **what they must achieve**. Where they meet,
-> `a11y` is the stricter authority.
+> stylesheets are built; `a11y` owns **what they must achieve**. Where they
+> meet, `a11y` is the stricter authority.
 
-Distilled from Enigmatry's internal **Sass Coding Standard** (sections: SMACSS,
-General Conventions, File/Folder Hierarchy, Stylelint, Accessibility). For
-Enigmatry developers that standard is the source of truth; when it and this
-file disagree, the standard wins.
+This file is technology-neutral. What is true only because of one stylesheet
+language, utility framework or component library lives in that technology's
+own skill, which builds on this file. This file names and describes none of
+them.
 
-## Reuse before you write
+## The project's stack decides
 
-**Before writing any mixin, function, utility class or breakpoint, enumerate
-what the installed `@enigmatry/scss-foundation` actually exports**
-(`node_modules/@enigmatry/scss-foundation/src`). Adding a near-duplicate
-locally is the most common styling mistake in these repos.
-`references/scss-foundation-catalog.md` is a non-normative orientation
-snapshot of the catalogue — the installed package is the authority.
+**Write in the stack the project already uses, for new features and modules as
+much as for edits.** A stack is the stylesheet language, the utility framework
+if any, and the component library if any; read it from `package.json` and the
+existing stylesheets and templates, not from preference.
 
-If something is *almost* right, extend it in `scss-foundation` (with a test) —
-do not fork it into a component.
+- A project whose stylesheets are written in a preprocessor keeps writing in
+  it — never a native `.css` file beside them.
+- A project without a utility framework does not get one — nor classes written
+  to imitate one. The utility classes its own stack already ships stay in use.
+- A project built on a component library gets that library's components for
+  new screens too — never a hand-built native equivalent beside them.
+- A project already on native CSS, a utility framework or native elements
+  keeps to those.
+
+**Changing any part of the stack is a migration, and a migration happens only
+when the user explicitly asks for it and defines its scope** — which screens,
+components or files. Outside that scope the old stack still rules; inside it,
+follow the target technology's skill and migrate each unit whole. Never start,
+widen or continue a migration as a side effect of another change, and never
+propose one in place of the work that was asked for. Asked to migrate without
+a scope? Ask for it — a scope written in the repo's notes counts only when the
+user points to it.
+
+## Where a style goes
+
+Take the first that the project's stack offers:
+
+1. **An element, attribute or component that already does it** — a native
+   element (`<button>`, `<details>`, `hidden`, `disabled`) or the project's
+   component for the job. No style at all.
+2. **A utility class in the template** — one the project's stack already
+   provides.
+3. **A rule in the component's stylesheet** — the component's own look, and
+   what utilities cannot say readably.
+4. **A rule in the global styles** — an element default, a token, a shared
+   class. Never one component's look.
 
 ## Markup
 
-- **A native element beats a styled `div`.** `<button>` for actions, `<a href>`
-  for navigation, `<ul>/<li>` for lists, `<table>` for tabular data,
-  `<label for>` for labels, the CDK or `<dialog>` for modals.
-- Landmarks, heading order, and preferring the component library's components:
-  see `a11y`.
-- **No computation in a template.** A property read, a signal call or a form-state
-  query is fine; an operator, a chain, or a call into your own component code
-  belongs in a `computed()` — a template-invoked function re-runs on every
-  change-detection cycle.
-- **No inline `style="…"`**, and no `[ngStyle]` where a class would do. Bind a
-  class: `[class.active]="isActive()"`.
+- **Use the semantic element.** `<button>` for actions, `<a href>` for
+  navigation, `<ul>/<li>` for lists, `<table>` for tabular data, `<label for>`
+  for labels — or the project's component library equivalent where the project
+  has one (see `a11y` → *Non-negotiables*). Never a styled `div`.
+- **No wrapper element** added only to carry a layout class — use one that
+  exists. Grouping siblings that have no semantic parent (label, input, error)
+  is fine.
+- **No inline `style="…"`** and no script that sets `element.style`. State is a
+  class the stylesheet reads. Where the project's utility framework styles
+  from a native or ARIA attribute through its variants, that attribute is the
+  state — hand-written stylesheets still select by class.
+- **No computation in a template.** A property read, a reactive read or a
+  form-state query is fine; an operator, a chain, or a call into your own
+  component code belongs in the component — a template-invoked function re-runs
+  on every render pass.
 - Keep templates flat — extract a child component when nesting makes the file
-  hard to scan. Control-flow blocks and `track`: see `angular`.
+  hard to scan.
+- Landmarks, heading order, labels and focus: see `a11y`.
 
-## Class naming — SMACSS, not BEM
+## Tokens and values
 
-SMACSS was chosen deliberately: most Enigmatry developers write SCSS only
-occasionally and come from a C# background, so kebab-case reads better than
-`underscore__case`, and BEM's conventions push toward fixed HTML structure and
-long names.
+- **Never hard-code a colour, spacing step, radius, font size, z-index or
+  breakpoint.** Use the project's token layer, in the form its stack defines
+  it. A one-off literal is a design-system gap, not a shortcut.
+- **Tokens are defined once, globally**, and named for their role (`accent`,
+  `field-gap`), never their look (`orange`).
+- `rem` for type and spacing that must scale with user font size; `px` only for
+  hairlines and things that must not scale.
+- **Zero *length* takes no unit** (`margin: 0`) — a `<time>` always needs one
+  (`transition-duration: 0s`). Precision to 2 decimals.
+- **Modern colour syntax**: `rgb(0 0 0 / 50%)`, short hex, no named colours. Numeric
+  `font-weight` (`600`, not `semibold`).
+- `currentColor` for icon fills and strokes.
+- **No hand-written vendor prefixes** — the build adds them.
+- Contrast thresholds and why alpha on text fails: see `a11y`.
 
-**The hard naming rules:**
+## Class naming
 
-- **Up to three words.** One or two is the target. Needing more means the
+Hand-written classes follow the house convention — SMACSS thinking, no BEM, no
+category prefixes. SMACSS was chosen deliberately: kebab-case reads better than
+`underscore__case`, and BEM pushes toward fixed HTML structure and long names.
+
+- **Up to three words**, one or two is the target. Needing more means the
   component should be split.
-- **`a-z` and hyphens only** — no numbers, no special characters, no
-  underscores, no PascalCase.
-- **Class selectors only.** No id selectors, no attribute selectors. The single
-  exception is base HTML-element styling in the general styles (see
-  `references/global-styles-hierarchy.md`), and those files contain *no* class
-  selectors — never mix the two.
-
-**No category prefixes.** SMACSS conventionally tags categories with `l-`,
-`is-` and `theme-`; we do not — they are abbreviations and filler, which the
-rules above rule out. SMACSS still organises the *thinking* — base, layout,
-module, state, theme — but every class is named the same way: full words,
-kebab-case, two or three of them.
+- **`a-z` and hyphens only** — no numbers, no underscores, no PascalCase.
+- **Name the module and its role, never its appearance.**
 
 | Category | How it is named | Example |
 |---|---|---|
-| Base | bare element selector, general styles only | `button { … }` |
+| Base | bare element selector, global element defaults only | `button { … }` |
 | Layout | the region itself | `.sidebar`, `.page-content` |
 | Module | the component | `.product-card` |
 | Sub-module / variant | module name plus a word | `.product-card-title`, `.product-card-compact` |
 | State | the state, as a plain adjective | `.selected`, `.loading`, `.expanded` |
 | Theme | the theme | `.dark`, `.compact` |
 
-```scss
-.product-card { … }
-.product-card-title { … }     // ✅ sub-module
-.product-card__title { … }    // ❌ BEM — not our convention
-.product-card.selected { … }  // ✅ state as its own class
-.product-card.is-selected     // ❌ `is-` is not a word
-```
+- A state is its own class (`.product-card.selected`) — not `is-selected`, not
+  `product-card__title`.
+- **Greppable in full** — never assemble a name with `&-`.
 
-Name for the module and its role, never its appearance. Class names must be
-greppable in full — **never assemble one with `&`** (`&-title`).
+## Selectors and the cascade
 
-Declarations *inside* a rule are SMACSS-ordered too (box → border → background →
-text → other); `stylelint-config-property-sort-order-smacss` autofixes this.
-
-## Selectors and nesting
-
+- **Class selectors only.** No id selectors, no attribute selectors. The single
+  exception is base HTML-element styling in the global element defaults, and
+  those files contain *no* class selectors — never mix the two.
 - **Nesting: three levels maximum, two is the target.**
-- **Avoid the `+`, `>`, `~` and `*` combinators.** They force assumptions about
-  the HTML and couple the stylesheet to it. A plain descendant selector —
-  `.my-class .my-other-class` — is right in the large majority of cases.
-  (Stylelint permits up to 2 combinators, so this one is on review, not the
-  linter.)
-- `@extend` only onto a `%placeholder`, never onto a class.
-- **`!important` is disallowed.** If you need it, the selector above it is wrong.
+- **Avoid the `+`, `>`, `~` and `*` combinators.** They couple the stylesheet
+  to the HTML. A plain descendant selector is right in the large majority of
+  cases.
+- **`!important` is disallowed.** If you need it, the selector above it is
+  wrong.
 
-The shared `@enigmatry/stylelint-config` enforces **independent caps** — on
-selector specificity, nesting depth, compound selectors, classes, type
-selectors and pseudo-classes per selector (IDs, attribute selectors and the
-universal selector at zero), plus a file-length cap. A selector must satisfy
-every one; **the config is the authority for the numbers** — do not restate
-them in prose or assert them from memory in review.
+## Third-party styles
 
-**Every rule in the shared config is error severity.** A `stylelint-disable` is
-hiding a real failure — the two legitimate uses are a global utility needing an
-extra pseudo-class (the `.sr-only` pattern in `a11y`) and a sass-true assertion
-block.
+**Never mix vendor styles with custom ones.** Use the library's own theming or
+configuration API first. Beyond that there are exactly two sanctioned ways to
+override a third-party style, and the choice is about scope:
 
-## Overriding vendor and framework styles
-
-**Never `::ng-deep`**, `/deep/` or `>>>`. It is deprecated, it leaks out of the
-component, and its cascade is unpredictable. The shared Stylelint config
-*tolerates* it for legacy code — that is not permission; this ban is enforced by
-review.
-
-**Never mix vendor styles with custom ones.** There are exactly two sanctioned
-ways to override a third-party style, and the choice is about scope:
-
-1. **Globally** — put a file in `styles/partials/vendors/overrides/` that repeats
-   **the same selectors in the same order** as the vendor library, loaded after
-   it. This is the only place a framework-generated class may be targeted, and it
-   is why the override lives beside the library rather than inside a component.
+1. **Globally** — one overrides stylesheet per library that repeats **the same
+   selectors in the same order** as the vendor, loaded after it. This is the
+   only place a vendor-generated class may be targeted.
 2. **Locally** — introduce **your own class** and override with a deeper
-   selector under it. In Angular, put that class on the component's own host:
+   selector under it. Never by piercing a framework's style encapsulation.
 
-```ts
-@Component({
-  selector: 'app-order-panel',
-  host: { class: 'order-panel' },
-  // …
-})
-```
+## Layout and responsive
 
-  The host class is a stable, greppable hook that belongs to you — the local
-  override is then scoped under `.order-panel` instead of piercing encapsulation.
-
-**Prefer the library's theming API over either.** For Angular Material that is
-the `mat.*` theming mixins and design tokens; reaching for a selector usually
-means theming was not tried.
-
-`:host` for the component's own box and `:host-context()` for ancestor-driven
-variants stay correct. **`ViewEncapsulation.None` leaks styles globally** and
-needs a written reason.
-
-## Styles folder hierarchy
-
-Component styles live beside their component. Everything global lives under a
-single `styles/` folder — adding or reorganizing anything there? **Read
-`references/global-styles-hierarchy.md`** for the folder layout, the
-only-`main.scss`-compiles rule and the `_index.scss` convention.
-
-## SCSS module system
-
-- **`@use` and `@forward` only.** `@import` is deprecated.
-- **Always namespace.** `@use 'sass:math';`, `@use '../variables' as vars;` —
-  never `@use … as *`.
-- **Omit the extension and the leading underscore** in a load path:
-  `@use 'modules/typography/fonts'`.
-- **A mixin not meant for use outside its own file is prefixed with `-`**
-  (`@mixin -toggle-state`). Sass has no private mixins; the dash is the
-  convention that says so.
-- **Don't repeat yourself:** repeated mixin logic becomes a private mixin;
-  styles repeated across components become a shared mixin in `modules/`.
-- **Keep files small** — a file holds one component's styles, or a handful of
-  related mixins, and should rarely exceed ~100 lines. The shared config
-  enforces a hard cap via `stylelint-file-max-lines`.
-
-## Tokens, values and units
-
-- **Never hard-code a colour, spacing step, radius, font size, z-index or
-  breakpoint.** Use the token layer and the `scss-foundation` API. A one-off
-  literal is a design-system gap, not a shortcut.
-- `currentColor` for icon fills and strokes.
-- Allowed units: `px`, `%`, `em`, `rem`, `vw`, `deg`, `ms`, `s`. **`fr`,
-  `vh`/`dvh` and `ch` are not on the list** — if a layout needs one, extend the
-  shared config rather than disabling the rule at the call site.
-- `rem` for type and spacing that must scale with user font size; `px` only for
-  hairlines and things that must not scale.
-- **Zero *length* takes no unit** (`margin: 0`) — a `<time>` always needs one
-  (`transition-duration: 0s`). Precision to 2 decimals.
-- **Modern colour syntax**: `rgb(0 0 0 / 50%)`, short hex, no named colours.
-  Numeric `font-weight` (`600`, not `semibold`).
+- **Mobile-first with `min-width`.** Never a `max-width` query.
+- **An application defines 3–6 breakpoints in a single place and sticks to
+  them** — never a literal width that is not one of them.
+- **Prefer intrinsic layout** (`flex`, `grid`, `clamp()`, `minmax()`,
+  `auto-fit`) over a breakpoint whenever the layout can adapt by itself.
 - Transitions ≥ 100ms, and honour `@media (prefers-reduced-motion: reduce)`.
-- **No hand-written vendor prefixes** — the build adds them; browser-specific
-  rules that genuinely must be authored go in `partials/polyfills/`.
-- Contrast thresholds and why alpha on text fails: see `a11y`.
-
-## Responsive
-
-- **Mobile-first with `min-width`.** `max-width` queries are disallowed in the
-  shared config precisely because they invert this.
-- **An application defines 3–6 breakpoints in a single file and sticks to them.**
-  Use `scss-foundation`'s `responsiveness` module (`apply-on()`,
-  `show-on-mobile()`, `show-on-tablet()`) — never a literal `768px`, never a
-  hand-rolled media query.
-- Prefer intrinsic layout (`flex`, `grid`, `clamp()`, `minmax()`, `auto-fit`)
-  over a breakpoint whenever the layout can adapt on its own.
 - The 320px reflow requirements are in `a11y` → *Reflow*.
 
-## SCSS unit tests
+## Files
 
-A new **public** mixin or function in a library with a sass-true suite needs a
-test — see `references/scss-unit-tests.md`. Application component styles are not
-unit tested.
+- Component styles live beside their component; everything global lives under
+  one styles folder.
+- **Keep files small** — one component's styles or one concern, rarely past
+  ~100 lines.
+
+## Native CSS
+
+Applies where the project's stylesheets are native `.css` — by its own choice,
+or inside a migration the user scoped. It does not apply to a project on a
+preprocessor.
+
+- **Native features only** — no preprocessor feature brought back through a
+  plugin. Nesting is native: `&` is required to attach to the parent
+  (`&.selected`, `&:hover`). There is no mixin, so do not imitate one: share a
+  class or a selector list.
+- **Derived values are computed by the browser**: `calc()`, `clamp()`,
+  `min()`, `max()`; a translucent variant of an opaque token is
+  `color-mix(in oklch, var(--color-accent) 50%, transparent)`.
+- **Queries use range syntax** — `@media (width >= 48rem)` — or a `@container`
+  query when the component's own width is what matters.
+- **Files are combined with `@import`** at the top of the file, bundled by the
+  build.
+- **Tokens are custom properties** (`--color-accent`), read with `var()`. A
+  breakpoint is the one place a literal is allowed, because a custom property
+  cannot be read in a media query — use only the project's defined ones.
+- **Use a feature only when it is [Baseline](https://web.dev/baseline) Widely
+  available** for the project's supported browsers. A Newly available feature
+  needs a fallback that leaves the UI usable.
+- **Order between groups of rules is decided by `@layer`**; specificity still
+  decides inside one layer, so keep shared rules at zero specificity with
+  `:where()`. For the same property, a normal declaration outside every
+  `@layer` beats one inside a layer whatever its specificity — so where
+  layered and unlayered styles meet, take the element out of the unlayered
+  rule's reach rather than reaching for `!important`.
+- **A runtime number with a bounded set of values is a class per value**, each
+  written out in full. Never build a class name by concatenation.
 
 ## Before you finish
 
-Stylelint clean, plus what it cannot check: it came from `scss-foundation` or a
-token rather than a literal; no `::ng-deep`, no `ViewEncapsulation.None`, no
-vendor class targeted outside `vendors/overrides/`; names are two or three full
-kebab-case words, no category prefixes, greppable in full; nesting ≤2 where possible and no `>`/`+`/`~`; and
-the `a11y` checks still pass.
+The change stays in the project's stack, and inside the scope when it is a
+migration; a token rather than a literal; no inline style; no new wrapper; no
+`!important`; no vendor class targeted outside the overrides stylesheet; names
+are two or three full kebab-case words, greppable in full; nesting ≤2 where
+possible and no `>`/`+`/`~`; mobile-first; the `a11y` checks still pass; and
+the change was looked at in a browser (`browser-verification`).
 
 ## Project delta
 
-- Stylelint setup: `@enigmatry/stylelint-config` in devDependencies, a
-  `.stylelintrc.json` that only extends it, and a `sass-lint` script
-  (`stylelint --fix src/**/*.scss`). Vendor libraries are excluded via
-  `ignoreFiles`, not by disabling rules.
-- Where this project's tokens and its breakpoint file live.
-- Whether the repo has a sass-true suite.
-- Which of ESLint/Stylelint are CI gates.
+- The project's stack: stylesheet language, utility framework, component
+  library — and any migration scope the team has agreed.
+- Which style linter runs, on which files, and whether it is a CI gate.
+- Where the tokens and the breakpoints live.
+- The supported browser set.

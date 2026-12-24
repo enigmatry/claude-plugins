@@ -24,7 +24,7 @@ readonly getRow = (text: string): Locator => this.rows.filter({ hasText: text })
 
 In order of preference:
 
-1. `page.getByTestId()`. The attribute is whatever `testIdAttribute` in `playwright.config.*` says, and `data-testid` when it isn't set. Check the config before assuming, and record a non-default attribute in the project notes. Letter case doesn't matter: HTML attribute names are case-insensitive, so `data-testId` written in a template is matched too.
+1. `page.getByTestId()`. The attribute is the suite's effective `testIdAttribute`, and `data-testid` only when nothing sets it. It can be set in `playwright.config.*` (globally or per project), in a `test.use()`, or with `selectors.setTestIdAttribute()`: search the suite for all three before assuming, and record a non-default attribute in the project notes. Letter case doesn't matter: HTML attribute names are case-insensitive, so `data-testId` written in a template is matched too.
 2. No test id on the element? **Prefer adding one to the application code** (kebab-case value) over reaching for a CSS or XPath selector — ask before falling back to either. Where the project notes say e2e work doesn't touch the app, propose a ticket for the missing test id instead of editing it.
 3. `getByRole` is fine for standard widgets (options, dialogs).
 4. If the app is localized, **never** use text-based selectors (`getByText` / `getByLabel` / `getByPlaceholder`) against translated strings — they break the moment a run uses another language. The same goes for `getByRole` with a translated `name`. An exception exists only where the project notes record it with its reason, such as a locale pinned in `playwright.config.*`; it doesn't extend to other pages.

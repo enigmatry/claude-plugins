@@ -2,11 +2,11 @@
 
 | Mistake | Reality |
 |---|---|
-| `import { test } from '@playwright/test'` in a spec of a suite that has a fixtures module | Skips the project's auth and page-object fixtures — the test lands on the login page. Import from the project's fixtures module. |
+| `import { test } from '@playwright/test'` in a spec of a suite that has a fixtures module | Skips whatever the fixtures module wires up: the page objects aren't there, and where it also signs in, the test lands on the login page. Import from the project's fixtures module. |
 | Raw `page.getByTestId(…)` calls in a spec | Spec files never touch locators. Add a method to the page object first. |
 | `page.waitForTimeout()` to "stabilize" a step | Forbidden. Use `waitForResponse`, `locator.waitFor`, or a web-first assertion. |
 | `waitForLoadState('networkidle')` | A classic flake source: a quiet network isn't a ready page, and background requests make it arrive late or never. Wait for the element you need. |
-| Expected the provider's login page after signing out | The app may end only its own session, and the identity provider then signs the user straight back in. Assert that the app's session ended: the next protected page sends the browser to the provider's authorize endpoint (`waitForRequest`, started before the navigation). Run the spec in a Playwright project that has no saved session: a context created from the storage state starts out signed in, which hides whether the sign-out worked. |
+| Expected the provider's login page after signing out | The app may end only its own session, and the identity provider then signs the user straight back in. Assert that the app's session ended: the next protected page sends the browser to the provider's authorize endpoint (`waitForRequest`, started before the navigation). A saved session only decides how a context starts; it doesn't sign anyone back in afterwards. So do the check in the same context that signed out — a new context or page fixture created from the storage state starts signed in and proves nothing about the sign-out. |
 | Failed a login on purpose with the automation account | Repeated failures lock it out and take the whole suite down. Use an account that doesn't exist. |
 | `page.$()` / `page.$$()` | Deprecated ElementHandle APIs. Use `page.locator()` / `getBy*()`. |
 | `getByText` / `getByLabel` on a translated string | Breaks the moment the run uses another language. Use a test id. |

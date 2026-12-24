@@ -110,12 +110,13 @@ test('adds an item', async ({ page, itemPage }) => {
 
   await test.step('The saved item is listed after a reload', async () => {
     await page.reload();
+    await expect(itemPage.getRowName(name)).toBeVisible();
     await expect(itemPage.getRowName(name)).toHaveText(name);
   });
 });
 ```
 
-`getRowName` returns the name cell of the row, so `toHaveText` with a string compares the whole saved value. `getRow(name)` alone would also pass for a name the server changed the case of or added to, because `hasText` matches a case-insensitive substring.
+`getRowName` returns the name cell of the row, so `toHaveText` with a string compares the whole saved value; it also passes on a hidden element, hence the `toBeVisible` before it. `getRow(name)` alone would also pass for a name the server changed the case of or added to, because `hasText` matches a case-insensitive substring.
 
 ## Teardown
 

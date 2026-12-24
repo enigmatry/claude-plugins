@@ -9,6 +9,8 @@
 readonly getRow = (text: string): Locator => this.rows.filter({ hasText: text });
 ```
 
+  `hasText` with a string matches a case-insensitive substring: it finds the row, it doesn't prove a value. Assert a saved value on the cell itself with `toHaveText`.
+
   Don't add `.first()` to make a strict-mode error go away: two rows for one unique key can be the bug (a double save), and `.first()` hides it.
 
 - **Members are `readonly` arrow-function properties**, as `typescript` requires of every class — Playwright calls nothing on a page object by name, so none of the method-syntax carve-outs apply. Declare them after the locator fields they read.

@@ -4,6 +4,11 @@ Claude Code plugin marketplace by [Enigmatry](https://github.com/enigmatry).
 
 ## Plugins
 
+| Plugin | For | Scope |
+|---|---|---|
+| [`entry-blueprint`](#entry-blueprint) | Projects built on the Enigmatry Entry Blueprint: skills, hooks and MCP servers | Project, shared through the repository |
+| [`statusline`](#statusline) | Any developer: a status line with usage and reset times, on by default, `/statusline:off` to turn it off | User, each developer's own choice |
+
 ### entry-blueprint
 
 Skills, workflows, MCP servers, format/build and code-review hooks for .NET 10 + Angular
@@ -155,7 +160,127 @@ project-selectable points go in that file, never in a copy of the skill. The ski
 and unit-test rules; integration-test profiles and harness guidance live in its
 `references/integration-tests.md`, loaded only when a task touches them.
 
+### statusline
+
+A status line for Claude Code, on one line and right-aligned to the terminal:
+
+```
+⎇ features/BP-1715-review-harness | context (Fable, high): 40% | daily: 12% (in 3+ h) weekly: 30% (on 27/12) | codex (gpt-6.3, xhigh) daily: 42% (in 2 h) weekly: 31% (on 28/12) | v2.1.300
+```
+
+| Segment | Shows |
+|---|---|
+| `⎇ <branch>` | The current git branch, or the short commit hash on a detached HEAD |
+| `context (<model>, <effort>): N%` | How full the context window is, with the session's model and effort |
+| `daily: N% (…) weekly: N% (…)` | Claude usage in the 5-hour and the 7-day window, each with its reset: `(in 3+ h)`, `(in 40 m)`, or `(on 27/12)` when it is a day or more away |
+| `codex (<model>, <effort>) daily: … weekly: …` | The same for the Codex CLI, with its default model. A plan with one monthly window shows `monthly:` |
+| `v<version>` | The Claude Code version |
+
+A segment without data is left out: no branch outside a git repository, no
+Claude usage until the first reply of a session, no Codex segment on a machine
+without the Codex CLI. The Codex figures come from the CLI's own files under
+`~/.codex` and are as recent as its last run; nothing is sent anywhere.
+
+#### Install it
+
+The plugin is personal, so install it at user scope and leave it out of a
+project's `.claude/settings.json`:
+
+```sh
+claude plugin marketplace add enigmatry/claude-plugins
+claude plugin install statusline@enigmatry --scope user
+```
+
+It needs PowerShell 7.4 or later (`pwsh`) on `PATH`, on Windows, macOS or
+Linux, and `git` for the branch segment.
+
+The status line is on by default, and it never takes the place of one you
+already have:
+
+| Your `settings.json` | After the next session start |
+|---|---|
+| has no `statusLine` | The plugin's status line is on. Claude says so in one line, with how to turn it off |
+| has another `statusLine` | Yours stays. Claude says once that `/statusline:on` switches to the plugin's |
+
+#### Turn it off or on
+
+Type these in Claude Code:
+
+| Command | What it does |
+|---|---|
+| `/statusline:off` | Turns the status line off and keeps it off, through later sessions and plugin updates. The `statusLine` you had before comes back; without one, the key is removed. The installed script is deleted |
+| `/statusline:on` | Turns it on, also over another status line, which is remembered for `/statusline:off`. Use it too if you pasted an earlier copy of this status line by hand |
+
+Both take effect in the running session, because Claude Code reloads
+`settings.json` by itself.
+
+The status line shows from the first session after the install; if you do not
+want it, `/statusline:off` in that session is all it takes. Disabling or uninstalling
+the plugin does not turn the
+status line off, because nothing runs to undo the setting: run
+`/statusline:off` first.
+
+#### What it changes on your machine
+
+Claude Code reads `statusLine` from settings, not from a plugin, so a
+SessionStart hook sets it up in your Claude Code user folder (`~/.claude`, or
+`CLAUDE_CONFIG_DIR`):
+
+| File | Change |
+|---|---|
+| `enigmatry-statusline.ps1` | The script, copied again whenever it differs from the one the plugin ships. It belongs to the plugin: an edit made there is overwritten when the next session starts |
+| `settings.json` | Only the `statusLine` key, as described above. The previous file is saved beside it as `settings.json.bak-<timestamp>`. A file that is not valid JSON is left as it is |
+| `enigmatry-statusline.json` | Whether you turned the status line off, and the `statusLine` to put back |
+| `enigmatry-statusline.lock` | Empty; held while the plugin changes the files above, so that two sessions do not do it at once |
+
+On a machine with the Codex CLI, the status line also keeps what it last read
+in `statusline-rollout-cache.json` and, when it has to fall back to the Codex
+logs, `statusline-sqlite-cache.json`, both in `~/.codex`.
+
+The hook runs when a session starts or is resumed, not on `/clear` or a
+compaction.
+
+To have your own variant, copy the script under another name and point
+`statusLine` at the copy; the plugin then leaves it alone.
+
+#### Updates and removal
+
+With `autoUpdate` on for the marketplace, a new plugin version arrives by
+itself and the next session start installs its script. To update on demand:
+
+```sh
+claude plugin update statusline@enigmatry
+```
+
+To remove it, run `/statusline:off`, then uninstall:
+
+```sh
+claude plugin uninstall statusline@enigmatry
+```
+
+`enigmatry-statusline.json`, `enigmatry-statusline.lock` and the
+`settings.json.bak-<timestamp>` copies stay in the user folder, and the two
+cache files in `~/.codex`; delete them if you like.
+
+#### Changing the status line
+
+Edit `plugins/statusline/scripts/statusline-command.ps1` and bump `version` in
+`plugins/statusline/.claude-plugin/plugin.json`; without a new version no
+machine picks the change up. To render it:
+
+```powershell
+'{"workspace":{"current_dir":"."},"context_window":{"used_percentage":40},"model":{"display_name":"Model"},"version":"0"}' |
+    pwsh -NoProfile -File plugins/statusline/scripts/statusline-command.ps1
+```
+
+It must print one line. `Install-StatusLine.ps1 -ClaudeHome <empty folder>`
+runs the session-start hook against a scratch folder in place of `~/.claude`;
+add `-Action On` or `-Action Off` for what the two commands do.
+
 ## Installation
+
+The `entry-blueprint` plugin, for a project (see [statusline](#install-it) for
+the status line):
 
 ```
 /plugin marketplace add enigmatry/claude-plugins

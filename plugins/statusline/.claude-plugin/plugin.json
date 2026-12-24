@@ -1,0 +1,11 @@
+{
+  "name": "statusline",
+  "displayName": "Enigmatry Status Line",
+  "version": "1.0.0",
+  "description": "A Claude Code status line showing the git branch, context use with model and effort, Claude daily and weekly usage with reset times, Codex model and usage, and the Claude Code version. On by default: each session start installs the current script in ~/.claude and sets statusLine when there is none. /statusline:off turns it off, /statusline:on switches to it over another status line",
+  "author": { "name": "Enigmatry", "url": "https://github.com/enigmatry" },
+  "repository": "https://github.com/enigmatry/claude-plugins",
+  "homepage": "https://github.com/enigmatry/claude-plugins#statusline",
+  "license": "MIT",
+  "keywords": ["statusline", "usage", "rate-limits", "codex", "powershell"]
+}

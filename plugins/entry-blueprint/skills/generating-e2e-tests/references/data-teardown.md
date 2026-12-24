@@ -2,6 +2,65 @@
 
 The failure this guards against: **the server commits the record but the test never gets a usable id.** A lost or slow response, a schema variation, a predicate that didn't match, a step that threw after the create — any of these leave the capture variable undefined, a teardown guarded only on `if (createdRecord)` silently skips, and the row stays in the shared environment forever.
 
+## Which shape to use
+
+- **The record is a precondition** (the test needs an item, creating it isn't what it checks): a fixture creates and deletes it. See *Records owned by a fixture*.
+- **Creating the record through the UI is the behaviour under test**: capture it and delete it in `afterEach`. The rest of this file covers that.
+
+## Records owned by a fixture
+
+Prefer creating through the API. Create before `use()`, yield what the test needs, delete in `finally`:
+
+```typescript
+item: [
+  async ({ itemsApi }, use) => {
+    const name = uniqueName('item');
+    try {
+      await itemsApi.create(name);
+      await use({ name });
+    } finally {
+      await cleanUp(`item ${name}`, () => itemsApi.deleteByName(name));
+    }
+  },
+  { timeout: 60_000 },
+],
+```
+
+- **`create` sits inside the `try`**, so a setup that failed halfway is cleaned up too. `deleteByName` therefore tolerates a missing record and whatever state the test left it in, and otherwise fails closed as described below.
+- **The fixture has its own `timeout`**, one budget for setup and teardown, so a slow test can't starve the cleanup.
+- An interrupted run never reaches the teardown; the sweep below catches it.
+
+## When a record can't be deleted
+
+Check the API before planning the test. If it has no delete, **ask the user before writing the spec**, because every run, including each `--repeat-each`, leaves a record behind for good. The options, best first:
+
+1. Test the flow on an entity that can be deleted.
+2. Reuse one dedicated e2e record and edit it, if creating isn't what is under test.
+3. Create it in a state where nobody meets it (inactive, a dedicated tenant), and keep the spec out of runs on every change.
+
+Record the choice under *Accepted deviations* in the project notes, with what a run leaves behind.
+
+## When cleanup fails
+
+A failed cleanup fails the test, because the leftover is on a shared environment and nobody looks for it in a green run. Delete through one helper that reports the failure without throwing, so it can't replace the test's own error and the remaining deletions still run:
+
+```typescript
+// utils/clean-up.ts
+import { expect } from '@playwright/test';
+
+export const cleanUp = async (what: string, remove: () => Promise<void>): Promise<void> => {
+  let failure: string | undefined;
+  try {
+    await remove();
+  } catch (thrown) {
+    failure = String(thrown);
+  }
+  expect.soft(failure, `Cleanup failed: ${what}`).toBeUndefined();
+};
+```
+
+A project whose sweep removes leftovers may report them as a test annotation instead. It changes this one helper and records the choice, with the sweep, in its project notes.
+
 ## Find the capture util first
 
 The capture machinery is identical for every entity, so it belongs in the project, not hand-written into each spec. Look for `utils/arm-capture.ts` or the project's equivalent; if there isn't one, create the files in the appendix once and use them everywhere after that.
@@ -34,7 +93,7 @@ test.beforeEach(() => {
   created = undefined;
 });
 
-test('adds an item', async ({ itemPage }) => {
+test('adds an item', async ({ page, itemPage }) => {
   uniqueKey = uniqueName('item');
   await itemPage.fillName(uniqueKey);
 
@@ -42,6 +101,7 @@ test('adds an item', async ({ itemPage }) => {
   await itemPage.clickSave();
   created = expectCreated(await capture.result);
 
+  await page.reload();
   await expect(itemPage.getRow(uniqueKey)).toBeVisible();
 });
 ```
@@ -56,20 +116,21 @@ test.afterEach(async ({ request }) => {
   const record = created ?? (settled && 'record' in settled ? settled.record : undefined);
 
   if (record) {
-    await deleteItem(request, record, { ignoreMissing: true });
+    await cleanUp(`item ${record.id}`, () => deleteItem(request, record, { ignoreMissing: true }));
     return;
   }
 
   const dispatch = await capture?.dispatched;
-  if (dispatch && uniqueKey) {
-    await deleteItemByName(request, uniqueKey, dispatch);
+  const key = uniqueKey;
+  if (dispatch && key) {
+    await cleanUp(`item ${key}`, () => deleteItemByName(request, key, dispatch));
   }
 });
 ```
 
 - `ignoreMissing` because the record may already be gone — a delete-flow test, or a partial earlier cleanup.
-- Teardown must never mask a test failure. Let it surface its own error; never swallow the test's.
-- Multiple records: independent nested `try`/`finally` deletions in dependency order, so a failure deleting the first still attempts the rest.
+- Teardown must never mask a test failure, and never hides its own: `cleanUp` reports it.
+- Multiple records: one `cleanUp` call each, in dependency order, so a failure deleting the first still attempts the rest.
 
 ## The fallback must fail closed
 

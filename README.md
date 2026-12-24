@@ -16,7 +16,7 @@ vertical-slice projects built on the
 |---|---|
 | `entry-blueprint:aspnet-rest-apis` | .NET Web API features: MediatR, Autofac, FluentValidation, vertical slices |
 | `entry-blueprint:csharp-unit-tests` | C# tests: NUnit 4, Shouldly, FakeItEasy, Verify, builders and code books; integration-test profiles in its references |
-| `entry-blueprint:generating-e2e-tests` | Playwright e2e specs: page objects, API teardown, shared-environment safety |
+| `entry-blueprint:generating-e2e-tests` | Playwright e2e specs, framework-independent: expected results, page objects, API teardown, shared-environment safety, failure triage, review checklist |
 | `entry-blueprint:code-comments` | Any file that can hold a comment, build, config and pipeline files included: when a comment is allowed, and where explanation goes instead |
 | `entry-blueprint:frontend-foundations` | Every front-end task: naming, code shape, failure handling, security |
 | `entry-blueprint:typescript` | Any TypeScript file: naming, type system, async/await, module boundaries |
@@ -165,6 +165,13 @@ filling in only what it can verify. A project's choices on the skill's
 project-selectable points go in that file, never in a copy of the skill. The skill body carries the common
 and unit-test rules; integration-test profiles and harness guidance live in its
 `references/integration-tests.md`, loaded only when a task touches them.
+
+`entry-blueprint:generating-e2e-tests` does the same for a Playwright suite:
+it reads the test-id attribute, existing fixtures and helpers, roles, reserved
+test data and accepted deviations from
+**`.claude/project-notes/generating-e2e-tests.md`**, created from its bundled
+[project-notes template](plugins/entry-blueprint/skills/generating-e2e-tests/references/project-notes.template.md)
+the first time it writes tests in a repository. No credential goes in it.
 
 ## Installation
 

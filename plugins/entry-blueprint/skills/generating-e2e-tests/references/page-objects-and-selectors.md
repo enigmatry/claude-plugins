@@ -6,20 +6,28 @@
 - **All static locators are `private readonly` fields assigned in the constructor** — never inline in a member body. The one exception is a dynamic locator that needs a runtime parameter, returned as a `Locator`:
 
 ```typescript
-readonly getRow = (text: string): Locator => this.rows.filter({ hasText: text }).first();
+readonly getRow = (text: string): Locator => this.rows.filter({ hasText: text });
 ```
+
+  Don't add `.first()` to make a strict-mode error go away: two rows for one unique key can be the bug (a double save), and `.first()` hides it.
 
 - **Members are `readonly` arrow-function properties**, as `typescript` requires of every class — Playwright calls nothing on a page object by name, so none of the method-syntax carve-outs apply. Declare them after the locator fields they read.
 - Scope dialog-only controls so they can't match the page behind the dialog: `page.getByRole('dialog').getByTestId(…)`.
 - Member naming: `clickX()`, `fillX(value)`, `selectX(value)`, `getX(): Locator` for assertions, and `armXCapture(uniqueKey): CreateCapture` for creates — a one-line delegate to the project's capture util, never hand-rolled (see `data-teardown.md`).
-- Synchronize with `waitForResponse` or `locator.waitFor` — never `waitForTimeout`.
+- Synchronize with `waitForResponse` or `locator.waitFor` — never `waitForTimeout`, and never `waitForLoadState('networkidle')`, which flakes and never settles on a page that holds a connection open (a WebSocket, server-sent events, polling).
+- Page objects never import from `tests/`.
 - **Register it wherever the project wires page objects to tests** — typically the fixtures module: add the property to the fixtures type *and* the fixture body. An unregistered page object is invisible to specs.
 
 ## Selectors
 
 In order of preference:
 
-1. `page.getByTestId()`.
-2. No test id on the element? **Prefer adding one to the application code** (kebab-case value) over reaching for a CSS or XPath selector — ask before falling back to either.
+1. `page.getByTestId()`. The attribute is `data-testid` unless the project notes name another, which must then be set as `testIdAttribute` in `playwright.config.*`. Letter case doesn't matter: HTML attribute names are case-insensitive, so `data-testId` written in a template is matched too.
+2. No test id on the element? **Prefer adding one to the application code** (kebab-case value) over reaching for a CSS or XPath selector — ask before falling back to either. Where the project notes say e2e work doesn't touch the app, propose a ticket for the missing test id instead of editing it.
 3. `getByRole` is fine for standard widgets (options, dialogs).
-4. If the app is localized, **never** use text-based selectors (`getByText` / `getByLabel` / `getByPlaceholder`) against translated strings — they break the moment a run uses another language.
+4. If the app is localized, **never** use text-based selectors (`getByText` / `getByLabel` / `getByPlaceholder`) against translated strings — they break the moment a run uses another language. The same goes for `getByRole` with a translated `name`. An exception exists only where the project notes record it with its reason, such as a locale pinned in `playwright.config.*`; it doesn't extend to other pages.
+5. CSS or XPath, once agreed, stays inside a page object. Never select on a UI library's internals (its prefixed class names, its generated markup) or on generated ids. A hosted identity-provider page is the accepted exception: its stable ids may live in the login page object.
+
+Narrow by chaining and filtering (`getByRole('listitem').filter({ hasText: uniqueKey })`), not by a more complex selector.
+
+**Find the selector in the running app before writing it**: through a Playwright MCP server or CLI, or `npx playwright codegen <url>`. Move what codegen generates into a page object; never commit its raw output.

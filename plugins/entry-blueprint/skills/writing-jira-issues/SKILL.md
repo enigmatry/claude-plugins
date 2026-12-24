@@ -93,7 +93,7 @@ Everything else the contract produces goes to the attachment only:
 - **Bug** — Background/context, Notes, What we know / don't, Solution or Technical pointers, Out of scope, and any optional section that applies.
 - **Bug, Actual** — "short" governs the prose, not the evidence. The functional statement is a sentence or two, and the verbatim evidence (stack trace, log excerpt, generated SQL) stays in the body beneath it. A reader triaging a bug recognises it from the trace faster than from any description, so the evidence belongs where they will see it.
 
-Write the markdown file first, then cut the body down from it. Never write the body first and pad it out afterwards. Cutting keeps the two consistent; padding invents facts that were never analysed. Where users see another language than English, add the translations the cut removed (see *UI language*). Save the body as a markdown file of its own too: the independent review (see *Verify*) reads both files.
+Write the markdown file first, then cut the body down from it. Never write the body first and pad it out afterwards. Cutting keeps the two consistent; padding invents facts that were never analysed. Where users see another language than English, add the users' text the cut removed (see *UI language*). Save the body as a markdown file of its own too: the independent review (see *Verify*) reads both files.
 
 Name the draft for its subject while you write it — `migration-run-summary.md` — then rename it to the issue key once the issue exists. If no attachment tool is available, say so and hand the file to the user to attach, telling them what to rename it to.
 
@@ -156,9 +156,9 @@ Background/context  What today's behaviour is and why it is wrong, then where th
 Current behaviour   Numbered. What happens now — error messages verbatim, see *UI language* — and
                     what the user or system is left with as a result.
 Intended behaviour  Numbered. What must happen instead, including everything that stays the same,
-                    said explicitly ("nothing changes for these cases"). Bold every UI label (see
-                    *UI language*) and key term. The unchanged neighbours are the half a
-                    reader cannot infer.
+                    said explicitly ("nothing changes for these cases"). Bold every key term, and
+                    write every UI label as *UI language* says. The unchanged neighbours are the
+                    half a reader cannot infer.
   Worked examples   A `###` sub-heading under Intended behaviour holding a decision table.
 Acceptance criteria Numbered flat list. One per worked-examples branch, plus what gets stored, plus
                     the test expectation. Each independently verifiable by someone who read nothing
@@ -198,8 +198,8 @@ Append only the ones that apply, in this order, after **Out of scope**. All of t
 Open questions      Undecided things, each with its options. Never decide one silently.
 Mockup              UI change. Screenshots, one per state, captioned. If none exists yet, keep the
                     heading and use it to name the states you need — never infer an unseen mockup.
-Copy & i18n         UI change. Table of new keys, each with its English text and its text in every
-                    other UI language. Translations drafted and marked (to review).
+Copy & i18n         UI change. Table of new keys, each with its text in every UI language the
+                    product has. Drafted texts marked (to review), see *UI language*.
 Investigation findings (measured)   Where you have measurements. Environment, method and run count,
                     then a before/after table.
 Data-equivalence verification       Where the change reshapes a query whose rows reach a consumer —
@@ -318,25 +318,34 @@ Where a project you are writing into visibly uses something else, follow the pro
 
 ### UI language
 
-**This applies when the product's users see another language than English.** When the UI is only in English, skip this section; nothing changes. Where it applies, it applies in every project, also when older issues there write translations in another way.
+**This applies when the product's users see another language than English.** When the UI is only in English, skip this section; nothing changes. Where it applies, it applies in every project, also when older issues there write UI text in another way.
 
-Write the issue in English, including UI labels, actions and messages. The text users see follows in brackets at the first mention, so that every reader can follow the issue and a tester can still find the text on the screen. After that, use only the English.
+Write the issue in English. Each UI label, action and message gets an English name, and the text users see follows in brackets at the first mention, so that every reader can follow the issue and a tester can still find the text on the screen. After that, use only the English name.
 
-| Text | First mention | Every later mention |
+A label is a button, menu item, title, field, row state or tag. A message is an error, validation, notice or reason the system shows. An action counts when its name is on the screen, such as a button or a menu item. An action that the issue only describes ("the user adds a line by hand"), domain terms and all other words are in English only.
+
+**Take the English name from the product; never translate an existing text yourself.** Use the first of these that exists:
+
+1. **The product's English text**, from its translation files or its server-side language code.
+2. **The code identifier**, where the product has no English text: the action, command, enum member, setting, entity or field the text belongs to, as a developer would search for it. For a message that belongs to nothing else, its translation key. A product whose UI exists only in another language gets all its English names this way.
+3. **No English name**, where the product has neither: the users' text alone, and the English sentence around it says what it means.
+
+| English name | First mention | Every later mention |
 |---|---|---|
-| **Label or action**: button, menu item, title, field, row state, tag | Both bold: **Grant exemption** (**Vrijstelling verlenen**) | **Grant exemption** |
-| **Message the system shows**: error, validation, notice, reason | Both quoted in full: "Date must not be in the future" ("Datum mag niet in de toekomst liggen") | "Date must not be in the future" |
-| **Example input**: text a user types or says | Both quoted: "two weeks" ("twee weken") | "two weeks" |
+| Product's English text, label or action | Both bold: **Grant exemption** (**Vrijstelling verlenen**) | **Grant exemption** |
+| Product's English text, message | Both quoted in full: "Date must not be in the future" ("Datum mag niet in de toekomst liggen") | "Date must not be in the future" |
+| Code identifier | Identifier in backticks, the users' text in brackets: `ExemptionStatus.Pending` (In behandeling). A message quoted in full: `DateInFuture` ("Datum mag niet in de toekomst liggen") | `ExemptionStatus.Pending` |
+| None | The users' text, bold for a label and quoted for a message, inside a sentence that explains it: the check stops with "Adres onbekend", the message that the address was not found | "Adres onbekend" |
 
-Only labels, actions, messages and example input get a translation. An action counts when its name is on the screen, such as a button or a menu item. An action that the issue only describes ("the user adds a line by hand"), domain terms and all other words are in English only.
+**Example input** — text a user types or says — is not a product text, so it has no English name to look up. Explain it in English with the users' text quoted in brackets: "two weeks" ("twee weken"). Later mentions use "two weeks". That English only explains the input, so it carries no mark.
 
-**Three places do not follow the first-mention rule.** The issue title is in English only, and it does not count as a first mention. The Copy & i18n table gives every language for each key, also for a text mentioned earlier. In Steps to reproduce, example input has the users' text with it every time, because a tester has to type it exactly: "two weeks" ("twee weken").
+**Three places do not follow the first-mention rule.** The issue title uses only the English name, and it does not count as a first mention: `GrantExemption`, never `GrantExemption` (Vrijstelling verlenen). The Copy & i18n table gives every language for each key, also for a text mentioned earlier. In Steps to reproduce, example input has the users' text with it every time, because a tester has to type it exactly: "two weeks" ("twee weken").
 
-**Copy both texts of a label, action or message from the product, character for character,** including placeholders such as `{0}`. They are in its translation files or its server-side language code. For a screen that was removed or changed, read those files as they were before that change.
+**Copy every text and identifier from the product, character for character,** including placeholders such as `{0}`. Texts are in its translation files or its server-side language code; identifiers are in the code. For a screen that was removed or changed, read them as they were before that change.
 
-**When a text has no English version, translate it and mark the translation *(to review)*.** The mark goes directly after the translated text: **Grant exemption** *(to review)* (**Vrijstelling verlenen**). A new text that the issue introduces has its translation marked the same way. The English of example input only explains it, so it carries no mark.
+**A new text that the issue introduces is a draft.** Write it in every UI language the product has, and mark each drafted text *(to review)* directly after it: **Grant exemption** *(to review)* (**Vrijstelling verlenen** *(to review)*). Where the product has no English text, the new key is its English name: `ExemptionGranted` ("Vrijstelling verleend" *(to review)*).
 
-**Count the first mention separately in the full draft and in the issue body.** The body of a Story leaves out everything in Background/context after the first paragraph, and the body of a Bug leaves out the whole section. A text introduced there would reach the body without its translation. Each time you cut the body, read it from the top and add the translation at the first mention of every label, action, message and example input. The body then differs from the draft at that point. That is intended, and no reviewer reports it.
+**Count the first mention separately in the full draft and in the issue body.** The body of a Story leaves out everything in Background/context after the first paragraph, and the body of a Bug leaves out the whole section. A text introduced there would reach the body without the users' text. Each time you cut the body, read it from the top and add the users' text at the first mention of every label, action, message and example input. The body then differs from the draft at that point. That is intended, and no reviewer reports it.
 
 ## Field conventions
 
@@ -396,7 +405,7 @@ The error, the cause and the stale exports did not disappear. They moved to Curr
 - **Code**: identifiers, keys and paths in backticks; multi-line in fenced blocks with a language tag.
 - **Tense**: present/future. The issue describes what should happen, never what was done.
 - **i18n keys follow the convention that dominates the existing keys** in the codebase, not the one proposed in an older issue. Check before inventing a key.
-- **Translations you write are drafts, marked *(to review)***. A text copied from the product's own files carries no mark. A native speaker confirms before anything lands in a translation file; never hand-edit one from an issue.
+- **UI texts you write are drafts, marked *(to review)***. A text copied from the product's own files carries no mark, and a text the product has in only one language is never translated (see *UI language*). A native speaker confirms before anything lands in a translation file; never hand-edit one from an issue.
 - **Roles come from the code that defines them**, never from Jira prose. Issues routinely use role names that do not exist in the product. Write the user story against a role that exists, and flag the mismatch to the requester rather than silently substituting.
 - **Don't decide product questions.** A change to *which rows a user sees* is a product decision. Put it in Open questions with the trade-off, not in an acceptance criterion.
 - **No acceptance criteria for scenarios that cannot happen in operation — but always report the edge case in the chat first.** Reachable in code is not the same as reachable in practice. The code shows what is possible; the domain expert knows what occurs, and that is their call to make with the finding in front of them. What is being decided is only where it lands: an acceptance criterion, one `Out of scope` bullet, a remark for the tester in a comment, or a Bug of its own. Never drop a finding silently to keep the issue small.
@@ -428,7 +437,7 @@ Create a sub-task by hand only for genuine one-off work outside that triad (e.g.
 - [ ] Acceptance criteria individually testable, no item bundling rules with "and", traced to Intended behaviour and the worked examples (or to Expected) — never to Solution.
 - [ ] Reachable negative and edge cases covered (empty, none eligible, no permission). Cases that cannot occur in operation were reported in the chat, and the expert's call on where they land was followed.
 - [ ] Causes sharing an outcome stated as one rule, not a branch each.
-- [ ] Users see another language than English → labels, actions, messages and example input written as *UI language* says; the texts of labels, actions and messages copied from the product's files.
+- [ ] Users see another language than English → labels, actions, messages and example input written as *UI language* says; every English name is the product's English text or a code identifier, never your own translation; texts and identifiers copied from the product.
 - [ ] Reported figures not promoted to acceptance criteria; measured numbers carry method and environment; unverified causes framed as hypotheses.
 - [ ] Optional sections appended only where they apply and dropped rather than left empty; every Out of scope bullet passes the cold-reader test; Reference omitted unless the code is unfindable from identifiers the body already gives.
 - [ ] Present/future tense, one idea per sentence, explanations in the fixed order, `User story` holding one role, one capability, one outcome. Sentences repackaged, not trimmed.
@@ -436,9 +445,9 @@ Create a sub-task by hand only for genuine one-off work outside that triad (e.g.
 ### Before you create
 
 - [ ] Full draft written to a markdown file, then attached or handed to the user to attach.
-- [ ] Body carries only the body subset for this template, cut down from the draft. Nothing in the body is absent from the attachment. Users see another language than English → every label, action, message and example input has its translation at its first mention in the body.
+- [ ] Body carries only the body subset for this template, cut down from the draft. Nothing in the body is absent from the attachment. Users see another language than English → every label, action, message and example input has the users' text at its first mention in the body.
 - [ ] Description written as Markdown, not wiki markup.
-- [ ] UI change → i18n table present, drafted translations marked *(to review)*.
+- [ ] UI change → i18n table present, drafted texts marked *(to review)*.
 - [ ] Labels/Components per the project; Priority set; Parent only an Epic the user named, otherwise empty.
 - [ ] Referenced keys are Stories/Bugs, not sub-tasks.
 - [ ] No `Implementation` / `Code review` / `Test` sub-tasks created.
@@ -452,9 +461,9 @@ Run this after the checklists above pass, and before you call the Jira tool that
 
 | Reviewer | What it checks | What it reads |
 |---|---|---|
-| **Contract** | The contract is applied consistently. The sections match this issue type. Every required section is present. Each optional section is there only when its condition holds. No heading is invented. The body is exactly the body subset for the template, and every statement in the body also appears in the draft. A translation that the body has at a first mention and the draft has elsewhere is not a difference (see *UI language*). Markdown, not wiki markup. The Formatting, Writing style and Content rules hold. | This `SKILL.md`, the draft file, the body file |
-| **Claims** | No unchecked assumption or claim. Every factual statement traces to a source: the code, a Jira issue or comment, `git log`, an attachment, or the requester's own words. A statement without a source is a finding. Four things are exempt: Open questions, a cause labelled as a hypothesis in Technical pointers, a figure labelled as reported, and the wording of a translation marked *(to review)*. | The draft file, the body file, the sources |
-| **Errors** | No plain errors. Issue keys, identifiers, UI labels, actions and messages match the source character for character, in both languages where the issue gives two. A translation marked *(to review)* has no source to match. Arithmetic and dates work out. Worked-example rows do not contradict each other. No acceptance criterion contradicts Intended behaviour, Expected or a worked-example row. Every fact the body states matches the draft; what the body leaves out is the body subset at work, not an error. Neither is a translation in brackets that the body has at a first mention and the draft has elsewhere. The Markdown renders. | The draft file, the body file, the sources |
+| **Contract** | The contract is applied consistently. The sections match this issue type. Every required section is present. Each optional section is there only when its condition holds. No heading is invented. The body is exactly the body subset for the template, and every statement in the body also appears in the draft. Users' text in brackets that the body has at a first mention and the draft has elsewhere is not a difference (see *UI language*). Markdown, not wiki markup. The Formatting, Writing style and Content rules hold. | This `SKILL.md`, the draft file, the body file |
+| **Claims** | No unchecked assumption or claim. Every factual statement traces to a source: the code, a Jira issue or comment, `git log`, an attachment, or the requester's own words. A statement without a source is a finding. Four things are exempt: Open questions, a cause labelled as a hypothesis in Technical pointers, a figure labelled as reported, and the wording of a UI text marked *(to review)*. | The draft file, the body file, the sources |
+| **Errors** | No plain errors. Issue keys, identifiers, UI labels, actions and messages match the source character for character, in both languages where the issue gives two. An English name that is neither the product's English text nor a code identifier is a finding. A UI text marked *(to review)* has no source to match. Arithmetic and dates work out. Worked-example rows do not contradict each other. No acceptance criterion contradicts Intended behaviour, Expected or a worked-example row. Every fact the body states matches the draft; what the body leaves out is the body subset at work, not an error. Neither is users' text in brackets that the body has at a first mention and the draft has elsewhere. The Markdown renders. | The draft file, the body file, the sources |
 
 **Each reviewer prompt has four parts, in this order:**
 

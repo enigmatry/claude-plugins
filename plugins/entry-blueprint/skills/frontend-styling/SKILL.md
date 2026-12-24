@@ -193,7 +193,7 @@ preprocessor.
 The change stays in the project's stack, and inside the scope when it is a
 migration; a token rather than a literal; no inline style; no new wrapper; no
 `!important`; no vendor class targeted outside the overrides stylesheet; names
-are two or three full kebab-case words, greppable in full; nesting ≤2 where
+are one to three full kebab-case words, greppable in full; nesting ≤2 where
 possible and no `>`/`+`/`~`; mobile-first; the `a11y` checks still pass; and
 the change was looked at in a browser (`browser-verification`).
 

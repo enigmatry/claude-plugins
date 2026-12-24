@@ -8,8 +8,8 @@ Read the project notes first: an accepted deviation recorded there is not a find
 - It asserts the real outcome and would fail if the behaviour broke. A save is checked in the saved data, not in a toast.
 - Every "is not there" check first proves that the content had loaded.
 - No `.first()` or `.nth()` that hides a duplicate.
-- The red check failed at the assertion that proves the outcome, not at an earlier step.
-- A changed expected value names the requirement that changed.
+- The red check failed at the assertion that proves the outcome, not at an earlier step. A "did not happen" test was proven with a counterexample.
+- A changed expected value names the requirement that changed, or the one that shows the old value was wrong.
 - It asserts what the user sees, not CSS classes or component state.
 - Lint and type check pass. Every locator action and assertion is awaited; no `expect(await …)` on a locator state.
 - No `waitForTimeout`, `networkidle`, `page.$`, `{ force: true }` or added retries. No `test.only` or `page.pause()` left in.
@@ -27,5 +27,5 @@ Read the project notes first: an accepted deviation recorded there is not a find
 
 - No raw locator in a spec or test helper; page objects import nothing from `tests/`.
 - No translated text as a locator, no UI-library internals, no generated ids. The stable ids of a hosted sign-in page are fine inside the login page object.
-- `test` and `expect` come from the project's fixtures module; new page objects are registered there.
+- Where the suite has a fixtures module, `test` and `expect` come from it and new page objects are registered there.
 - It reuses existing fixtures and helpers, and the project's inventory is updated.

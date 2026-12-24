@@ -15,19 +15,23 @@ Prefer creating through the API. Create before `use()`, yield what the test need
 item: [
   async ({ itemsApi }, use) => {
     const name = uniqueName('item');
+    let id: string | undefined;
     try {
-      await itemsApi.create(name);
-      await use({ name });
+      id = await itemsApi.create(name);
+      await use({ id, name });
     } finally {
-      await cleanUp(`item ${name}`, () => itemsApi.deleteByName(name));
+      const createdId = id;
+      await cleanUp(`item ${name}`, () =>
+        createdId ? itemsApi.deleteById(createdId) : itemsApi.deleteByName(name));
     }
   },
-  { timeout: 60_000 },
+  { timeout: itemFixtureTimeoutMilliseconds },
 ],
 ```
 
-- **`create` sits inside the `try`**, so a setup that failed halfway is cleaned up too. `deleteByName` therefore tolerates a missing record and whatever state the test left it in, and otherwise fails closed as described below.
-- **The fixture has its own `timeout`**, one budget for setup and teardown, so a slow test can't starve the cleanup.
+- **Delete by the id `create` returned**, never by the name: a test that renames the record would otherwise leave it behind while the cleanup reports success.
+- **`create` sits inside the `try`**, so a setup that failed halfway is cleaned up too. Only then, with no id, does the fixture fall back to `deleteByName`, which tolerates a missing record and otherwise fails closed as described below. `deleteById` tolerates a record the test already deleted.
+- **The fixture has its own, named `timeout`** (`const itemFixtureTimeoutMilliseconds = 60_000;`), one budget for setup and teardown, so a slow test can't starve the cleanup.
 - An interrupted run never reaches the teardown; the sweep below catches it.
 
 ## When a record can't be deleted
@@ -94,17 +98,24 @@ test.beforeEach(() => {
 });
 
 test('adds an item', async ({ page, itemPage }) => {
-  uniqueKey = uniqueName('item');
-  await itemPage.fillName(uniqueKey);
+  const name = uniqueName('item');
+  uniqueKey = name;
 
-  capture = itemPage.armCreateCapture(uniqueKey);
-  await itemPage.clickSave();
-  created = expectCreated(await capture.result);
+  await test.step('Fill in and save the item', async () => {
+    await itemPage.fillName(name);
+    capture = itemPage.armCreateCapture(name);
+    await itemPage.clickSave();
+    created = expectCreated(await capture.result);
+  });
 
-  await page.reload();
-  await expect(itemPage.getRow(uniqueKey)).toBeVisible();
+  await test.step('The saved item is listed after a reload', async () => {
+    await page.reload();
+    await expect(itemPage.getRowName(name)).toHaveText(name);
+  });
 });
 ```
+
+`getRowName` returns the name cell of the row, so `toHaveText` with a string compares the whole saved value. `getRow(name)` alone would also pass for a name the server changed the case of or added to, because `hasText` matches a case-insensitive substring.
 
 ## Teardown
 

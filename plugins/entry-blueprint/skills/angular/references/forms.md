@@ -28,7 +28,7 @@ form-errors component.
 ## Organization
 
 - Custom validators live in one shared location, not beside each feature.
-- Form configuration (Formly, codegen) belongs in the configuration, not in the
+- Form configuration (a form library's field config, codegen) belongs in the configuration, not in the
   component.
 
 ## Signal Forms

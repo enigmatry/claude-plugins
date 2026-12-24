@@ -1,6 +1,6 @@
 ---
 name: angular
-description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or the TypeScript side of templates, including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and the skill of the project's styling technology.
+description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or Angular templates (control flow, bindings, i18n), including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and the skill of the project's styling technology.
 ---
 
 # Angular
@@ -43,8 +43,8 @@ is genuinely still on that pattern.
   convert modules wholesale as a side effect of another change. When you do
   convert a component, **remove it from its NgModule's `declarations` and move
   its dependencies into the component's own `imports`** in the same change. A
-  component with a hard Formly dependency stays `standalone: false` until Formly
-  is gone.
+  component that depends on an NgModule-only library stays `standalone: false`
+  until that dependency is gone.
 
 ## Member visibility
 
@@ -189,7 +189,7 @@ meets Angular's Observables — and RxJS lives here, not in the language skill,
 because deciding when an Observable is the right shape is an Angular question.
 
 - **An Observable that emits once and completes is a Promise wearing a
-  costume** — an HTTP call, `TranslateService.get()`, anything
+  costume** — an HTTP call, a one-shot translation lookup, anything
   `firstValueFrom`-compatible. `await firstValueFrom(...)` it.
 - **`.subscribe()` is for true streams only**: Subjects, event buses, router
   events, WebSockets — something that emits repeatedly over time. Always pair
@@ -254,17 +254,18 @@ Angular adds:
   bound to a `computed()` — or an attribute binding (`[attr.aria-expanded]`)
   where the project's styling reads state from attributes. No `[style.x]`,
   `[ngStyle]` or `style="…"`.
-- **A class the component always needs goes on its host** —
-  `host: { class: 'order-panel' }` — instead of a wrapper element inside the
-  template. It is the stable, greppable hook a parent or a global stylesheet
-  uses instead of piercing encapsulation. Inside the component's own
-  stylesheet the host is `:host` — a `.order-panel .child` rule there never
-  matches, because emulated encapsulation does not put the content attribute
-  on the host.
+- **The host element is styled through a class, never `:host`.** No `:host`,
+  `:host()` or `:host-context()` in a component stylesheet. Give the host a
+  class — `host: { class: 'order-panel' }` in the decorator — which also
+  replaces a wrapper element inside the template.
+- **That class is styled where the element is rendered**: in the stylesheet of
+  the component whose template contains it, because the host carries that
+  parent's encapsulation attribute; a routed page's host, which no template
+  renders, in the global styles. A rule for the host class in the component's
+  own stylesheet never matches. An ancestor-driven variant is a class the
+  parent binds on the element, not a selector reaching up.
 - **Encapsulation stays on.** Never `::ng-deep`, `/deep/` or `>>>`.
   `ViewEncapsulation.None` leaks styles globally and needs a written reason.
-  `:host` for the component's own box and `:host-context()` for ancestor-driven
-  variants stay correct.
 - **When markup moves to another component, the rules styling it move in the
   same change** — encapsulation makes the rule left behind stop matching
   without any error.
@@ -283,8 +284,8 @@ it carries the rules.
 - **Do not wrap calls whose failure only a broken client could produce** (an
   undefined enum value, a malformed id) — nothing on screen would change; let
   those reach the global error handler.
-- HTTP failures are handled once by the global error interceptor. **Do not add a
-  duplicate notification** for them; handle a specific status per feature only
+- Where the project has a global error interceptor, HTTP failures are handled
+  once there. **Do not add a duplicate notification** for them; handle a specific status per feature only
   when the feature genuinely does something different.
 - Surface user-facing errors through the project's notification service
   (snackbar/toast/dialog). Reserve `console.error` for background/infrastructure
@@ -322,7 +323,7 @@ Import generated types and services through the project's path alias
 Confirm these against the repo before writing:
 
 - Angular version, and whether Signal Forms and `resource()` are past preview.
-- Standalone vs NgModule, and whether a Formly migration is still in flight.
+- Standalone vs NgModule, and any library that still forces an NgModule.
 - The selector prefix.
 - i18n mechanism — `$localize` vs `ngx-translate` — and the extraction script.
 - The notification service and the global error interceptor's exact behaviour.

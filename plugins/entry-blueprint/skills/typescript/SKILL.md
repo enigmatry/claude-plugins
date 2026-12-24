@@ -124,7 +124,6 @@ call, in every project, not a per-repo preference.
   the failure rather than handling it. Always `await` at the call site.
 - **Never an empty catch** — not `catch (_) {}`, not `catch (e) { }`. Catch at
   the boundary that can recover or tell the user; see `frontend-foundations`.
-- Guard edge cases early to avoid deep nesting.
 - Route errors through the project's logging/telemetry utility, not bare
   `console.log`.
 

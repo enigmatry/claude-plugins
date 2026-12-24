@@ -1,6 +1,6 @@
 ---
 name: frontend-foundations
-description: Cross-cutting engineering rules for front-end code — comments, naming, code shape, file organization, failure handling, never silencing a compiler or linter signal, security and secrets, generated code, and documentation upkeep. Use this as the base layer on every front-end coding or review task, alongside whichever language, framework, styling, testing or accessibility skill the task calls for.
+description: Cross-cutting engineering rules for front-end code — comments, naming, code shape, file organization, failure handling, never silencing a compiler or linter signal, security and secrets, generated code, documentation upkeep, and performance and reliability. Use this as the base layer on every front-end coding or review task, alongside whichever language, framework, styling, testing or accessibility skill the task calls for.
 ---
 
 # Front-End Foundations

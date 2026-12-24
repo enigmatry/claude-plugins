@@ -1,6 +1,6 @@
 ---
 name: tailwind
-description: How Tailwind CSS utility classes are used at Enigmatry — utilities in templates, complete class names, theme tokens instead of arbitrary values, variants for state and breakpoints, no @apply, the theme as the single token source, and how utilities coexist with other stylesheets during a migration. Use this when writing or reviewing utility classes in a template, the theme, or the global CSS entry, in a project that has Tailwind installed. A project without Tailwind does not get it unless the user asks for that migration and scopes it. Builds on frontend-styling.
+description: How Tailwind CSS utility classes are used at Enigmatry — utilities in templates, complete class names, theme tokens instead of arbitrary values, variants for state and breakpoints, no @apply, the theme as the single token source, and how utilities coexist with other stylesheets during a migration. Use this when writing or reviewing utility classes in a template, the theme, or the global CSS entry, in a project that has Tailwind installed, or when the user has asked for and scoped a migration to Tailwind. A project without Tailwind does not get it otherwise. Written for Tailwind 4. Builds on frontend-styling.
 ---
 
 # Tailwind CSS
@@ -35,7 +35,7 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
   nothing. Choose between whole names — a class binding in the template, or a
   lookup in the component that returns full class names.
 - **Use the scale and the theme, not arbitrary values.** `w-[137px]` or
-  `text-[#F1702F]` is a literal with extra syntax: use the token, and add it to
+  `text-[#336699]` is a literal with extra syntax: use the token, and add it to
   the theme when it is missing. An arbitrary value is acceptable only for a
   value that is genuinely one of a kind (a `calc()` against a measured
   sibling) — never for a colour.
@@ -68,12 +68,12 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
 - **In a migration, tokens mirror the existing design — they do not redesign
   it.** A token takes its value from the existing token it replaces, and the
   breakpoints are the project's existing ones.
-- **Name by role**: `--color-accent`, `--color-status-warning`, not
-  `--color-orange`. Do not keep the default palette beside the project's
+- Tokens are named by role (`frontend-styling` → *Tokens and values*):
+  `--color-accent`, not `--color-orange`. Do not keep the default palette beside the project's
   tokens — an unused scale is an invitation to use it.
-- **A theme or white-label variant is a class on an ancestor** that sets theme
-  custom properties under itself; never a parallel set of utilities or a
-  `@custom-variant` per customer.
+- **A theme variant is a class on an ancestor** that sets theme custom
+  properties under itself; never a parallel set of utilities or a
+  `@custom-variant` per theme.
 - A token is added in the change that first needs it. Do not pre-populate the
   theme.
 
@@ -83,10 +83,9 @@ Only inside the scope the user defined; outside it the previous stack stays as
 it is.
 
 - **Everything Tailwind emits is inside a cascade layer; an existing global
-  stylesheet and a component library's own styles usually are not.** For a
-  property both set with normal declarations, the unlayered rule wins
-  regardless of specificity, so a utility on an element those rules also
-  target will lose.
+  stylesheet and a component library's own styles usually are not.** So a
+  utility on an element those rules also target loses to them
+  (`frontend-styling` → *Native CSS* has the precedence rule).
 - **Utilities are global, so check for name collisions before the first one
   ships.** An existing class such as `.hidden` or `.container` on a screen
   outside the scope gains Tailwind's declarations as soon as that utility is
@@ -125,5 +124,5 @@ it is.
   whether Preflight is on.
 - In a migration: its agreed scope, and the existing token file a new theme
   token takes its value from.
-- The white-label or theme classes, if any.
+- The theme classes, if any.
 - Whether a class-sorting formatter or a lint rule for utilities runs.

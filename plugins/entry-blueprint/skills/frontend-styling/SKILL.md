@@ -87,9 +87,9 @@ Take the first that the project's stack offers:
   (`transition-duration: 0s`). Precision to 2 decimals.
 - **Modern colour syntax**: `rgb(0 0 0 / 50%)`, short hex, no named colours. Numeric
   `font-weight` (`600`, not `semibold`).
-- `currentColor` for icon fills and strokes.
-- **No hand-written vendor prefixes** — the build adds them.
-- Contrast thresholds and why alpha on text fails: see `a11y`.
+- **No hand-written vendor prefix on a standard property** — the build adds
+  them.
+- Contrast thresholds, icon colours and why alpha on text fails: see `a11y`.
 
 ## Class naming
 
@@ -146,7 +146,7 @@ override a third-party style, and the choice is about scope:
   them** — never a literal width that is not one of them.
 - **Prefer intrinsic layout** (`flex`, `grid`, `clamp()`, `minmax()`,
   `auto-fit`) over a breakpoint whenever the layout can adapt by itself.
-- Transitions ≥ 100ms, and honour `@media (prefers-reduced-motion: reduce)`.
+- Transitions ≥ 100ms; reduced motion per `a11y`.
 - The 320px reflow requirements are in `a11y` → *Reflow*.
 
 ## Files

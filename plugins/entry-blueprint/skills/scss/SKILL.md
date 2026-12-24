@@ -1,6 +1,6 @@
 ---
 name: scss
-description: SCSS at Enigmatry, for projects whose stylesheets are SCSS — scss-foundation reuse, the global styles tree, the Sass module system, the shared Stylelint contract, SCSS unit tests, and how a file is converted to native CSS when the user has asked for that migration and scoped it. Use this when writing, editing or reviewing any .scss file. Technology-neutral markup and styling rules are frontend-styling; a project that uses SCSS stays on SCSS, for new styles too.
+description: SCSS at Enigmatry, for projects whose stylesheets are SCSS — scss-foundation reuse, the global styles tree, the Sass module system, the shared Stylelint contract, SCSS unit tests, and how a file is converted to native CSS or utility classes when the user has asked for that migration and scoped it. Use this when writing, editing or reviewing any .scss file. Technology-neutral markup and styling rules are frontend-styling; a project that uses SCSS stays on SCSS, for new styles too.
 ---
 
 # SCSS
@@ -62,7 +62,7 @@ file disagree, the standard wins.
 **Before writing any mixin, function, utility class or breakpoint, enumerate
 what the installed `@enigmatry/scss-foundation` actually exports**
 (`node_modules/@enigmatry/scss-foundation/src`). Adding a near-duplicate
-locally is the most common styling mistake in these repos.
+locally is the most common styling mistake.
 `references/scss-foundation-catalog.md` is a non-normative orientation
 snapshot of the catalogue — the installed package is the authority.
 
@@ -86,19 +86,20 @@ do not fork it into a component.
   is hiding a real failure — the two legitimate uses are a global utility
   needing an extra pseudo-class (the `.sr-only` pattern in `a11y`) and a
   sass-true assertion block.
-- Allowed units are the config's list: `px`, `%`, `em`, `rem`, `vw`, `deg`,
-  `ms`, `s`. `fr`, `vh`/`dvh` and `ch` are not on it — if a layout needs one,
-  extend the shared config rather than disabling the rule at the call site.
+- Units are limited to the config's allow-list. If a layout needs one that is
+  not on it, extend the shared config rather than disabling the rule at the
+  call site.
 - `max-width` queries are disallowed by the config; breakpoints go through the
   foundation's `responsiveness` module (`apply-on()`, `show-on-mobile()`,
   `show-on-tablet()`), never a literal.
 
 ## Vendor overrides in the global tree
 
-`frontend-styling` → *Third-party styles* sets the rule. In an SCSS tree the
-overrides stylesheet is `styles/partials/vendors/overrides/`, one folder per
-library. **Never `::ng-deep`**, `/deep/` or `>>>` — the shared Stylelint config
-tolerates it for legacy code; that is not permission.
+`frontend-styling` → *Third-party styles* sets the rule. In the standard styles
+tree (`references/global-styles-hierarchy.md`) the overrides stylesheet is
+`partials/vendors/overrides/`, one folder per library. The shared Stylelint
+config tolerates `::ng-deep` for legacy code; that is not permission to pierce
+encapsulation.
 
 ## Styles folder hierarchy
 
@@ -129,8 +130,7 @@ component styles are not unit tested.
 ## Before you finish
 
 Stylelint clean, plus what it cannot check: it came from `scss-foundation` or a
-token rather than a literal; no `::ng-deep`; no vendor class targeted outside
-`vendors/overrides/`; no other stylesheet technology introduced; and the `frontend-styling` and
+token rather than a literal; no other stylesheet technology introduced; and the `frontend-styling` and
 `a11y` checks still pass.
 
 ## Project delta

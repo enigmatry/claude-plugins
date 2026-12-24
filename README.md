@@ -20,11 +20,11 @@ vertical-slice projects built on the
 | `entry-blueprint:code-comments` | Any file that can hold a comment, build, config and pipeline files included: when a comment is allowed, and where explanation goes instead |
 | `entry-blueprint:frontend-foundations` | Every front-end task: naming, code shape, failure handling, security |
 | `entry-blueprint:typescript` | Any TypeScript file: naming, type system, async/await, module boundaries |
-| `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()` |
-| `entry-blueprint:angular-testing` | Spec files on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
+| `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()`, component styling, forms, i18n |
+| `entry-blueprint:angular-testing` | Unit and component specs on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
 | `entry-blueprint:frontend-styling` | Any template or stylesheet, whatever the stack: staying on the project's stack, semantics, tokens, class naming, selectors; native CSS where the project uses it |
-| `entry-blueprint:tailwind` | Projects with Tailwind installed: utility classes, the theme as token source |
-| `entry-blueprint:scss` | Projects on SCSS: scss-foundation, SCSS modules, Stylelint contract; converting a file in a scoped migration |
+| `entry-blueprint:tailwind` | Projects with Tailwind installed, or a scoped migration to it: utility classes, the theme as token source (Tailwind 4) |
+| `entry-blueprint:scss` | Projects on SCSS: scss-foundation, SCSS modules, Stylelint contract, SCSS unit tests; converting a file in a scoped migration |
 | `entry-blueprint:angular-material` | Projects on Angular Material and the Entry/Formly components built on it: using and styling it; migrating a component in a scoped migration |
 | `entry-blueprint:browser-verification` | Checking a UI change in a real browser: flows, breakpoints, reflow, keyboard, before/after for a migrated screen |
 | `entry-blueprint:a11y` | UI components and templates: WCAG 2.2 Level AA |
@@ -52,8 +52,9 @@ picks a side in two places —
 `async/await` over single-value Observables, and **Vitest as the standard
 runner** (a repo on Jest/Jasmine/Karma gets migrated, not extended;
 `angular-testing/references/migrate-to-vitest.md` carries the API mapping).
-Repo-specific facts belong in the host project's `CLAUDE.md` or a thin
-per-project skill, not in these shared skills.
+Repo-specific facts belong in the host project's `CLAUDE.md`, a thin
+per-project skill, or the project notes a skill reads
+(`.claude/project-notes/<skill>.md`) — never in these shared skills.
 
 #### Hooks
 

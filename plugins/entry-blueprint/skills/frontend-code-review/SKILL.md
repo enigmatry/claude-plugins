@@ -18,7 +18,7 @@ without them checks nothing but what you remember.
 | anything | `frontend-foundations`, `code-comments` |
 | `.ts` | `typescript` |
 | components, services, directives, pipes, interceptors, guards, resolvers, templates | `angular` |
-| `.html`, `.css` | `frontend-styling` |
+| `.html`, any stylesheet | `frontend-styling` |
 | utility classes in a template, the theme, the global CSS entry — in a project with Tailwind installed | `tailwind` |
 | `.scss` | `scss` |
 | the component library's imports, elements and attribute directives, or the Entry and Formly components built on it — in a project that depends on it | `angular-material` |
@@ -87,10 +87,9 @@ Check each step against the loaded skill, not from memory.
    `tailwind` for utilities) — those lists are the authority; do not re-derive
    them from memory here. **Leaving the project's stack is a finding** unless
    the user asked for that migration and the change stays inside its scope
-   (`frontend-styling` → *The project's stack decides*): a native `.css` file
-   in an SCSS project, a utility framework added to a project without one, a hand-built native control in a project on a component library. New
-   code written in the project's existing stack is never a finding for that
-   reason. A UI change should say how it was checked in a browser
+   (`frontend-styling` → *The project's stack decides*, which lists the
+   cases). New code written in the project's existing stack is never a finding
+   for that reason. A UI change should say how it was checked in a browser
    (`browser-verification`).
 9. **Tests** — is the new behaviour covered, do the tests branch, can they fail,
    are they deterministic? Judge an e2e spec by `generating-e2e-tests`, not

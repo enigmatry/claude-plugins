@@ -56,9 +56,8 @@ management); it is available with or without the library.
 - **Theming API first** — the `mat.*` mixins and design tokens — before any
   selector.
 - **Global overrides live only in the library's overrides stylesheet**
-  (`frontend-styling` → *Third-party styles*), repeating the vendor's selectors
-  in the vendor's order. No component stylesheet targets a `mat-` or `mdc-`
-  class, and never through `::ng-deep`.
+  (`frontend-styling` → *Third-party styles*). No component stylesheet targets
+  a `mat-` or `mdc-` class.
 - Its host element may take the project's layout classes; its internals are
   restyled only through the two routes above.
 
@@ -79,11 +78,10 @@ management); it is available with or without the library.
 - When the last user of a control in the app is gone, remove that control's
   rules from the library's overrides stylesheet and its module import in that
   change. Delete the file only once it is empty, together with the line that
-  registers it (`scss` → *Styles folder hierarchy*). Nothing still used
+  registers it. Nothing still used
   outside the scope goes.
-- Utility classes do not restyle what remains: the library's styles sit outside
-  every cascade layer, so for a property both set with normal declarations
-  the library's wins over the utility (`tailwind` → *Beside other stylesheets*).
+- Utility classes do not restyle what remains (`tailwind` → *Beside other
+  stylesheets*).
 - Compare before and after with `browser-verification`, at every breakpoint and
   with the keyboard.
 - The packages leave last: `@angular/material` cannot be uninstalled while

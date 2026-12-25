@@ -47,9 +47,11 @@ them, and its form-errors component.
 
 **Signal Forms** (`@angular/forms/signals`) make value and state signals,
 removing the classic-forms getter exception described in the main skill. They
-are stable from Angular 22 (`@publicApi 22.0`) and were experimental in 21 —
-check the installed version. A project on classic forms stays on them; moving
-a form over is a change of its own, not a side effect.
+are public API from Angular 22 and experimental on 21, where no form is
+started on them. A project on classic forms stays on them; moving a form over
+is a change of its own, not a side effect. In a brand-new app they are the
+default for hand-written forms; a generated form is never moved onto them by
+hand.
 
 ```ts
 protected readonly model = signal<Login>({ email: '', password: '' });

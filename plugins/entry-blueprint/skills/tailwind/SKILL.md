@@ -49,7 +49,8 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
   responsive*).
 - **No `!` important modifier.** `frontend-styling` → *Native CSS* says what to
   do when an unlayered rule wins.
-- **No `@apply`.** A repeated cluster of utilities is a missing component —
+- **No `@apply`**, unless the project's own rule allows it somewhere (usually
+  the global stylesheet only) — then that rule wins. A repeated cluster of utilities is a missing component —
   extract it; a rule that needs real CSS is
   written as CSS with `var(--token)`. A project-wide single-purpose class is
   declared with `@utility`, so variants work on it.

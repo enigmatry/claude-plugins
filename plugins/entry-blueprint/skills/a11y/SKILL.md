@@ -113,6 +113,13 @@ also conforms)*.
 A component with internal arrow-key navigation (tabs, listbox, menu, grid, date
 picker) exposes **one tab stop** and manages focus internally:
 
+- **Do not hand-roll one the project can get ready-made.** A headless widget
+  library the project already has (Angular Aria in an Angular app, for
+  instance) supplies the keyboard model and ARIA; a hand-written one is the
+  last resort. Never wrap a native control in such a pattern.
+- **`role="toolbar"` is for a group of three or more controls** *(house rule,
+  after the ARIA Authoring Practices)*: it turns the group into one tab stop
+  with arrow keys, which for two buttons only hides the second from Tab.
 - **Roving tabindex** — exactly one item has `tabindex="0"`, all others `-1`;
   arrow keys swap the attribute and call `.focus()`.
 - **`aria-activedescendant`** — the container is focusable and arrow keys update

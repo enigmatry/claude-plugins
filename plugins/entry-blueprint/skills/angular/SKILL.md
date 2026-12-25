@@ -1,6 +1,6 @@
 ---
 name: angular
-description: Angular authoring conventions, written modern-first for Angular 20+ (signals, standalone, inject(); NgModule-era notes cover repos mid-migration). Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or Angular templates (control flow, bindings, i18n), including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and the skill of the project's styling technology.
+description: Angular authoring conventions, written modern-first (signals, standalone, inject()), with the rules that differ per installed Angular major (21, 22) and for existing versus brand-new apps in reference files. Use this when writing or reviewing Angular components, services, directives, pipes, interceptors, guards, resolvers or Angular templates (control flow, bindings, i18n), including generators that emit them. Unit and component specs are covered by angular-testing, Playwright e2e specs by generating-e2e-tests; markup and stylesheets by frontend-styling and the skill of the project's styling technology.
 ---
 
 # Angular
@@ -11,11 +11,39 @@ description: Angular authoring conventions, written modern-first for Angular 20+
 > visibility, artifact suffixes, lifecycle hooks, templates, RxJS and forms.
 > It names no component library and no stylesheet language: the examples use
 > the app's own components, and a component library has a skill of its own
-> that loads when the project depends on it.
+> that loads when the project depends on it. The one exception is
+> `references/new-apps.md`, which names the stack a brand-new app starts on.
 
-Written modern-first for **Angular 20+**: signals, standalone, `inject()`,
-control-flow blocks. Notes marked *(NgModule projects)* apply only when the repo
-is genuinely still on that pattern.
+Written modern-first: signals, standalone, `inject()`, control-flow blocks.
+Notes marked *(NgModule projects)* apply only when the repo is genuinely still
+on that pattern.
+
+## Read the project first
+
+Before writing or reviewing, read `package.json` once and load what matches:
+
+- **The `@angular/core` major** → `references/angular-21.md` or
+  `references/angular-22.md`. This file holds what is true on both; a rule
+  that differs by version lives only there.
+- **`@enigmatry/entry-components` among the dependencies** →
+  `references/entry-apps.md`.
+- **A project being created, or one started on the new-app stack** →
+  `references/new-apps.md`.
+
+Before calling an API experimental, deprecated or stable, look it up in the
+installed package (`node_modules/@angular/*`), not in memory: the status
+changes between majors.
+
+## Older patterns in existing code
+
+An app does not become a new app by moving to a newer Angular. In existing
+code these are supported and are **not findings**: NgModules and
+`standalone: false`, `zone.js`, `@Input()` / `@Output()`, `*ngIf` / `*ngFor`,
+class-based interceptors and guards, reactive forms, lifecycle hooks.
+
+New hand-written code uses the modern form this file describes. Existing code
+is converted when you are already changing it, or in a migration the user
+asked for and scoped — never wholesale as a side effect.
 
 ## Component structure
 
@@ -23,7 +51,8 @@ is genuinely still on that pattern.
   `standalone: true`; it is redundant metadata the style guide tells you to omit.
   List every module or standalone dependency the template uses —
   `ReactiveFormsModule` included — explicitly in `imports`.
-- **`ChangeDetectionStrategy.OnPush` on every new component.** Never `Default`.
+- **Every new component is OnPush.** Whether that is written or implied
+  depends on the Angular major — see the version file. Never `Default`.
 - **`inject()` for all DI** — never constructor injection. A decorator that
   cannot be avoided (`@Inject(SOME_TOKEN)` demanded by a framework base class) is
   the only exception; treat any new case as worth questioning.
@@ -74,12 +103,14 @@ down to `protected`, so that one is on you and on review.
 
 ## Artifact file suffixes
 
-`typescript` names the file after the identifier inside it, suffix and all. The
-Angular suffix set is `.component.ts`, `.service.ts`, `.pipe.ts`,
+`typescript` names the file after the identifier inside it, suffix and all.
+**Which suffixes exist is the project's choice: take it from `angular.json`
+and the lint config, not from upstream docs or from this file.** A project on
+the dotted set uses `.component.ts`, `.service.ts`, `.pipe.ts`,
 `.directive.ts`, `.interceptor.ts`, `.guard.ts`, `.resolver.ts`, plus
-`.model.ts` for a class that is none of those, `.interface.ts` and `.enum.ts`.
-
-**Take the answer from `angular.json`, not from upstream docs.** Angular changed
+`.model.ts` for a class that is none of those, `.interface.ts` and `.enum.ts`
+— with class names to match (`ProductListComponent`). A project on the newer
+defaults uses none (`product-list.ts`, `ProductList`). Angular changed
 its schematic defaults in v20 — suffix-less components and services,
 hyphenated guards — and a repo that configured the older dotted suffixes did so
 on purpose, so `ng generate` will agree with the config and the docs will not.
@@ -139,7 +170,7 @@ for their status before migrating a form onto them.
 
 | Old pattern | Modern replacement |
 |---|---|
-| `ngOnInit` — fetch data, initialize state | field initializer + `toSignal()` / `resource()` |
+| `ngOnInit` — fetch data, initialize state | field initializer + `resource()` / `httpResource()` |
 | `ngOnChanges` — react to input changes | `input()` signal + `computed()` or `effect()` |
 | `ngOnDestroy` — clean up subscriptions | `takeUntilDestroyed()` or `DestroyRef.onDestroy()` |
 | `ngAfterViewInit` — access child elements | `viewChild()` / `viewChildren()` |
@@ -151,10 +182,10 @@ for their status before migrating a form onto them.
 export class ProductListComponent {
   private readonly service = inject(ProductService);
   readonly categoryId = input.required<number>();
-  protected readonly products = toSignal(
-    toObservable(this.categoryId).pipe(switchMap(id => this.service.getProducts(id))),
-    { initialValue: [] }
-  );
+  protected readonly products = resource({
+    params: () => this.categoryId(),
+    loader: async ({ params: id }) => await firstValueFrom(this.service.getProducts(id)),
+  });
 }
 ```
 
@@ -170,24 +201,41 @@ init), declare it as a **plain method** — the framework calls it by name.
 Prefer, in this order:
 
 1. **`resource({ params, loader })`** for *data loading* tied to the component
-   lifecycle. It owns the Promise and exposes `value()` / `status()` / `error()`
-   / `isLoading()`. The loader must be **side-effect free** — it re-runs whenever
-   `params` change and on `reload()`. For an HTTP read use
-   **`httpResource(() => url)`**, which builds the request from signals and
-   cancels a superseded one; it is for reads only — a POST, PUT or DELETE goes
-   through `HttpClient` in a handler. Both are stable from Angular 22
-   (`@publicApi 22.0`); before that they were experimental and the option names
-   changed in v20, so check the installed version.
-2. **`computed()` driven by `toSignal()`** for reactive derived data.
+   lifecycle, on every supported Angular major. It owns the Promise and
+   exposes `value()` / `hasValue()` / `status()` / `error()` / `isLoading()`.
+   The loader must be **side-effect free** — it re-runs whenever `params`
+   change and on `reload()`. For a direct HTTP read use
+   **`httpResource(() => url)`**, which builds the request from signals. Both
+   are for reads only — a POST, PUT or DELETE is awaited in a handler.
+2. **`computed()`** for data derived from signals; `toSignal()` only to read a
+   real stream (*RxJS boundary*).
 3. **A route resolver (`ResolveFn`)** so data is ready before activation.
 4. **An app-level initializer** for app-wide async startup, or an explicit
    user-triggered handler for a one-shot side effect.
 
 ```ts
-protected readonly employees = resource({
-  loader: async () => await firstValueFrom(this.employeeService.getEmployees())
+// a generated client that returns an Observable
+protected readonly employee = resource({
+  params: () => this.employeeId(),
+  loader: async ({ params: id }) => await firstValueFrom(this.client.getEmployee(id)),
 });
+
+// a direct call
+protected readonly run = httpResource<Run>(() => `/api/runs/${this.runId()}`);
 ```
+
+- **Never `rxResource()`.** Data loading stays on signals and `async/await`;
+  RxJS is for streams (*RxJS boundary*).
+- **A superseded load is discarded, not always cancelled.** When `params`
+  change, `resource()` ignores the older result, so the screen never shows
+  stale data — but a request started with `firstValueFrom` keeps running.
+  Where the request itself must stop (a costly search, a typeahead), use
+  `httpResource()`, which cancels it, or pass the loader's `abortSignal` to a
+  call that accepts one.
+- **Reading `value()` after a failed load throws.** Guard with `hasValue()`,
+  or branch on `error()` first.
+- **Every screen that loads data handles four states**: loading, empty,
+  failed with a way to retry (`reload()`), and loaded.
 
 ## RxJS boundary
 
@@ -205,11 +253,11 @@ because deciding when an Observable is the right shape is an Angular question.
   template or a `computed()`.
 - Never store a subscription solely to `.unsubscribe()` it when `firstValueFrom`
   would do.
-- **Exception: a request that must be cancelled when it is superseded** — a
-  typeahead, a list reloaded as its filter changes. `await firstValueFrom(...)`
-  cannot cancel, so an older response can land after a newer one. Keep it a
-  stream through `switchMap` (read with `toSignal()`), or use `resource()` with
-  the loader's `abortSignal`, or `httpResource()`, which cancel in flight.
+- **A request that is superseded is not a reason for RxJS** — a typeahead, a
+  list reloaded as its filter changes. A bare `await firstValueFrom(...)` in a
+  handler lets an older response land after a newer one; make it a
+  `resource()` or `httpResource()` keyed on the signal that changes (*Async
+  work in components*), not a `switchMap` pipeline.
 - Reaching for an Observable to model a single value is the anti-pattern this
   section exists to stop. A repo that pipes everything through RxJS is **debt,
   not a local convention**: leave existing code unless you are already in it, and
@@ -230,7 +278,16 @@ would do.
 @empty { <p i18n>No items found.</p> }
 
 @defer (on viewport) { <app-heavy-chart [data]="chartData()" /> }
+
+@switch (status()) {
+  @case ('open') { <app-open-badge /> }
+  @case ('closed') { <app-closed-badge /> }
+  @default never;
+}
 ```
+
+End an `@switch` over a closed union with `@default never;` where the installed
+version supports it: the compiler then reports a case that is missing.
 
 ### Choosing a `@for` track expression
 
@@ -334,8 +391,8 @@ Import generated types and services through the project's path alias
 
 Confirm these against the repo before writing:
 
-- Angular version: `resource()`, `httpResource()` and Signal Forms are stable
-  from 22 and experimental before it.
+- Angular major, and with it the version file to load; whether the app is
+  zoneless.
 - Standalone vs NgModule, and any component that must stay in an NgModule,
   with the verified reason.
 - The selector prefix.

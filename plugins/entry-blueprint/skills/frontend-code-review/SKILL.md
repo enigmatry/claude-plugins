@@ -28,6 +28,22 @@ without them checks nothing but what you remember.
 
 Review comments are written in **English**.
 
+## Before reading the diff
+
+1. **Check the project.** Read the installed Angular major, the styling and
+   component stack, and the repository's own guide (`CLAUDE.md`/`AGENTS.md`,
+   project notes). Name the version and stack at the top of the review.
+2. **Apply a fixed order of authority**: the repository's guide and lint
+   config, then these skills, then general framework advice.
+3. **List the rules you set aside.** Where the repository's guide overrides a
+   rule from these skills, say so in one line — otherwise nobody can tell a
+   decision from an oversight.
+4. **Check an API-status claim against the installed package** before writing
+   "experimental", "deprecated" or "stable" (`angular` → *Read the project
+   first*).
+5. **Use the changed screen.** For a change to UI, `browser-verification` is a
+   required step of the review; a review that could not do it says so.
+
 ## Severity tiers
 
 Rank every finding and report the most severe first.
@@ -89,8 +105,8 @@ Check each step against the loaded skill, not from memory.
    the user asked for that migration and the change stays inside its scope
    (`frontend-styling` → *The project's stack decides*, which lists the
    cases). New code written in the project's existing stack is never a finding
-   for that reason. A UI change should say how it was checked in a browser
-   (`browser-verification`).
+   for that reason. How a UI change behaves in a browser is step 5 of *Before
+   reading the diff*.
 9. **Tests** — is the new behaviour covered, do the tests branch, can they fail,
    are they deterministic? Judge an e2e spec by `generating-e2e-tests`, not
    `angular-testing` — its run-unique randomized keys, suite layout and timeout
@@ -138,6 +154,14 @@ The impact, or the reason for the suggestion.
   finding unless they are already editing that code.
 - **Generated files** — `*.generated.*`, codegen or NSwag output. Review the
   generator or its template instead.
+- **Older patterns in existing code** — what `angular` → *Older patterns in
+  existing code* lists, and what the framework's own update left behind
+  (`angular/references/angular-22.md`).
+- **Blanket rules from generic checklists**: every `.subscribe()` or every
+  plain class field, `@defer` or an optimized-image directive everywhere, a
+  fetch backend that is already the default, reactive forms, NgModules or
+  `zone.js` as such. Each is a finding only where a loaded skill makes it one
+  for this project.
 - **A documented in-flight migration** — a component still on the old pattern
   because the migration is deliberately staged. Check the repo's own notes before
   calling it a bug.

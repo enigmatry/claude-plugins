@@ -20,7 +20,7 @@ vertical-slice projects built on the
 | `entry-blueprint:code-comments` | Any file that can hold a comment, build, config and pipeline files included: when a comment is allowed, and where explanation goes instead |
 | `entry-blueprint:frontend-foundations` | Every front-end task: naming, code shape, failure handling, security |
 | `entry-blueprint:typescript` | Any TypeScript file: naming, type system, async/await, module boundaries |
-| `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()`, component styling, forms, i18n |
+| `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()`, data loading, component styling, forms, i18n; reference files per Angular major (21, 22), for Entry apps and for brand-new apps |
 | `entry-blueprint:angular-testing` | Unit and component specs on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
 | `entry-blueprint:frontend-styling` | Any template or stylesheet, whatever the stack: staying on the project's stack, semantics, tokens, class naming, selectors; native CSS where the project uses it |
 | `entry-blueprint:tailwind` | Projects with Tailwind installed, or a scoped migration to it: utility classes, the theme as token source (Tailwind 4) |

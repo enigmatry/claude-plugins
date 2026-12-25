@@ -99,7 +99,10 @@ per file. The TypeScript delta:
 
 ## Class method style
 
-Declare every class method as a **`readonly` arrow-function property**:
+**The project's lint config and existing code decide between arrow-function
+properties and plain methods** — follow whichever the project uses, and never
+mix the two in one class. Where it asks for arrow-function properties, declare
+every class method as a **`readonly` arrow-function property**:
 
 ```ts
 readonly save = (): void => { ... };

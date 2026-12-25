@@ -73,10 +73,12 @@ per file. The TypeScript delta:
      (the unit-testing skill owns the conditions). An end-to-end spec has no
      class under test and gets nothing from this rule.
   3. **Typing an `any` a library hands you.** Where a library declares a value
-     as `any` (a component test fixture's `nativeElement`, a parsed JSON
-     body), give it the documented type at the point it is read —
+     as `any` and the value is the library's own (a component test fixture's
+     `nativeElement`), give it the documented type at the point it is read —
      `fixture.nativeElement as HTMLElement` — so nothing downstream is `any`.
-     Use the library's typed alternative when it has one.
+     Use the library's typed alternative when it has one. Data from outside
+     the program (a parsed JSON body, storage, a message) is not this case: it
+     is `unknown` and is validated, per `frontend-foundations`.
 
   **Never `as any`** in any form, and never reach for a cast to paper over a
   type you could narrow.
@@ -131,8 +133,9 @@ call, in every project, not a per-repo preference.
 - Use `async/await`, never `.then` chains.
 - **Never `void` a Promise** to silence `no-floating-promises` — it tells the
   linter the Promise is handled when nothing handles it. The caller neither
-  waits for the work nor sees it fail; the rejection surfaces only in the
-  global unhandled-rejection handler, away from the code that could recover.
+  waits for the work nor sees it fail; the rejection stays unhandled and
+  is left to the runtime — a global handler, or a terminated process — away
+  from the code that could recover.
   Always `await` at the call site.
 - **Never an empty catch** — not `catch (_) {}`, not `catch (e) { }`. Catch at
   the boundary that can recover or tell the user; see `frontend-foundations`.

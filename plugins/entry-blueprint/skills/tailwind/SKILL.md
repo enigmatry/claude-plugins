@@ -84,9 +84,9 @@ Only inside the scope the user defined; outside it the previous stack stays as
 it is.
 
 - **Everything Tailwind emits is inside a cascade layer; an existing global
-  stylesheet and a component library's own styles usually are not.** So a
-  utility on an element those rules also target loses to them
-  (`frontend-styling` → *Native CSS* has the precedence rule).
+  stylesheet and a component library's own styles usually are not.** For a
+  property both set, the utility loses (`frontend-styling` → *Native CSS* has
+  the precedence rule); a property the older rule leaves alone is unaffected.
 - **Utilities are global, so check for name collisions before the first one
   ships.** An existing class such as `.hidden` or `.container` on a screen
   outside the scope gains Tailwind's declarations as soon as that utility is

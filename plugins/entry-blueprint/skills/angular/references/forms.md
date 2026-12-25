@@ -66,11 +66,16 @@ protected readonly loginForm = form(this.model, path => {
   rules (`required`, `email`, `min`, `max`, `minLength`, `maxLength`,
   `pattern`), `validate()` for a custom rule, `valueOf()` to read another
   field for a cross-field rule, `validateHttp()` for a server check. Every
-  rule runs; validation does not stop at the first failure.
+  synchronous rule runs — validation does not stop at the first failure — and
+  an async rule runs only once the synchronous ones pass.
 - **Read state as signals** in the template: `touched()`, `invalid()`,
   `errors()`, `pending()`. Show an error when the field is touched and
   invalid. `valid()` is false while an async rule is pending.
-- **Submit with `submit(form, action)`**: it marks the fields touched, skips
-  the action while the form is invalid, and exposes `submitting()` for the
-  pending state. Server-side errors are returned from the action, each naming
+- **Wire the submit, `[formRoot]` alone does not**: either give the form its
+  action in the options (`form(model, schemaFn, { submission: { action } })`),
+  which `[formRoot]` then runs on submit, or call `submit(form, action)` from
+  the submit handler. Both mark the fields touched, skip the action while the
+  form is invalid, and expose `submitting()` for the pending state. A pending
+  async rule does not hold the submit back by default: set
+  `ignoreValidators: 'none'` where the action must wait for it. Server-side errors are returned from the action, each naming
   the field it belongs to, and clear when the user edits that field.

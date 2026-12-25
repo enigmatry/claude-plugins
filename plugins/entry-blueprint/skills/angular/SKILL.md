@@ -45,8 +45,8 @@ is genuinely still on that pattern.
   convert modules wholesale as a side effect of another change. When you do
   convert a component, **remove it from its NgModule's `declarations` and move
   its dependencies into the component's own `imports`** in the same change. A
-  component that depends on an NgModule-only library stays `standalone: false`
-  until that dependency is gone.
+  dependency that only ships as an NgModule is no obstacle: a standalone
+  component imports the module itself.
 
 ## Member visibility
 
@@ -336,7 +336,8 @@ Confirm these against the repo before writing:
 
 - Angular version: `resource()`, `httpResource()` and Signal Forms are stable
   from 22 and experimental before it.
-- Standalone vs NgModule, and any library that still forces an NgModule.
+- Standalone vs NgModule, and any component that must stay in an NgModule,
+  with the verified reason.
 - The selector prefix.
 - i18n mechanism — `$localize` vs `ngx-translate` — and the extraction script.
 - The notification service and the global error interceptor's exact behaviour.

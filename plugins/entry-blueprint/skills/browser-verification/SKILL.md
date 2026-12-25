@@ -40,11 +40,19 @@ reporting the change as done.
    - Tab through the changed UI: reading order, visible focus, no trap, and
      no focused element hidden under a sticky header or footer.
    - **Record live-region text over time**, not at one instant: before the
-     flow, attach a `MutationObserver` to every `[role=status]`,
-     `[role=alert]` and `[aria-live]` element that logs its text with a
-     timestamp, then read the log afterwards. It shows a message that never
-     appeared, one that was replaced before it could be read, and a repeat
-     that changed nothing (`a11y` → *Status messages*).
+     flow, attach one `MutationObserver` to `document.body` (`subtree`,
+     `childList`, `characterData`, `characterDataOldValue`) and log, with a
+     timestamp, every mutation record whose target sits inside a
+     `[role=status]`, `[role=alert]` or `[aria-live]` element — added and
+     removed nodes and old values included. Observing the body catches a
+     region that is created or replaced during the flow, and reading the
+     records rather than the current text keeps intermediate values. The log
+     shows a message that never appeared, one replaced before it could be
+     read, and a repeat that changed nothing (`a11y` → *Status messages*). It
+     shows what changed in the DOM, not what a screen reader said: say so in
+     the report.
+   - **After removing something**, press Tab once and note where focus lands
+     (`a11y` → *Keyboard and focus*).
    - For colour, focus or motion changes, emulate `forced-colors: active` and
      `prefers-reduced-motion: reduce`; say so when the tooling can't.
    - Markup moved between components: re-measure it — a style rule left behind

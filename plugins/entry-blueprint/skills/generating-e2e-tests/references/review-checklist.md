@@ -19,7 +19,7 @@ Read the project notes first: an accepted deviation recorded there is not a find
 **Is it safe on a shared environment?**
 
 - It targets only the environments the project names for e2e.
-- It calls no real external service, unless that integration is under test on a test environment; the app's own API isn't mocked.
+- It calls no real external service, unless that integration is under test on a test environment; the app's own API isn't mocked, except in a suite that is read-only on fixtures by design (`SKILL.md` → *A read-only suite on fixtures*).
 - It mutates no record it didn't create. Created data has a unique, run-marked key and a decided cleanup.
 - No credential, token or personal data in the code, the notes or a report step title; no saved session file committed.
 

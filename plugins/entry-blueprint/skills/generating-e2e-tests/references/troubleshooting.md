@@ -2,7 +2,7 @@
 
 | Mistake | Reality |
 |---|---|
-| `import { test } from '@playwright/test'` in a spec of a suite that has a fixtures module | Skips whatever the fixtures module wires up: the page objects aren't there, and where it also signs in, the test lands on the login page. Import from the project's fixtures module. |
+| `import { test } from '@playwright/test'` in a spec of a suite that has a fixtures module | Skips whatever the fixtures module wires up: a test that asks for one of its fixtures fails before it starts, and where the module also signs in, a test that doesn't may land on the login page. Import from the project's fixtures module. |
 | Raw `page.getByTestId(…)` calls in a spec | Spec files never touch locators. Add a method to the page object first. |
 | `page.waitForTimeout()` to "stabilize" a step | Forbidden. Use `waitForResponse`, `locator.waitFor`, or a web-first assertion. |
 | `waitForLoadState('networkidle')` | A classic flake source: a quiet network isn't a ready page, and background requests make it arrive late or never. Wait for the element you need. |

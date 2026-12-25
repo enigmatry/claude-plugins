@@ -17,16 +17,14 @@ reporting the change as done.
    the backend, the lightest way that serves the screen you changed.
 3. **Open** a new tab — never reuse the user's tabs — and load the app.
 4. **Use the changed flow like a user**: the happy path and at least one
-   failure path (invalid input, an empty state).
+   failure path (invalid input, an empty state). Warn the user before an action
+   that opens an `alert` / `confirm` / `prompt`: it can block the automation.
    - **Load the screen's URLs with invalid parameters** — an id that does not
      exist, a malformed or missing query value, a route the user may not open.
      The page must say what is wrong, not stay blank or keep loading.
    - **Make a failing request fail twice.** Repeat the action that failed
      without reloading: the second failure must be reported again, and the
      screen must not be left stuck (a spinner, a disabled button).
-   - **After removing something** (delete, dismiss, close), read
-     `document.activeElement`: `<body>` means focus was lost. Warn the user before an action
-   that opens an `alert` / `confirm` / `prompt`: it can block the automation.
 5. **Console and network**: read the console for the app's errors and the
    network log for failed calls — an error page may hide the real status code,
    so check the response.
@@ -51,7 +49,7 @@ reporting the change as done.
      read, and a repeat that changed nothing (`a11y` → *Status messages*). It
      shows what changed in the DOM, not what a screen reader said: say so in
      the report.
-   - **After removing something**, press Tab once and note where focus lands
+   - **After removing something** (delete, dismiss, close), press Tab once and note where focus lands
      (`a11y` → *Keyboard and focus*).
    - For colour, focus or motion changes, emulate `forced-colors: active` and
      `prefers-reduced-motion: reduce`; say so when the tooling can't.

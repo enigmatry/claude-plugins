@@ -76,6 +76,8 @@ protected readonly loginForm = form(this.model, path => {
   which `[formRoot]` then runs on submit, or call `submit(form, action)` from
   the submit handler. Both mark the fields touched, skip the action while the
   form is invalid, and expose `submitting()` for the pending state. A pending
-  async rule does not hold the submit back by default: set
-  `ignoreValidators: 'none'` where the action must wait for it. Server-side errors are returned from the action, each naming
+  async rule does not hold the submit back by default: with
+  `submit(form, { action, ignoreValidators: 'none' })` a pending rule makes
+  the submit return `false` instead — it does not resume by itself, the user
+  submits again once validation has settled. Server-side errors are returned from the action, each naming
   the field it belongs to, and clear when the user edits that field.

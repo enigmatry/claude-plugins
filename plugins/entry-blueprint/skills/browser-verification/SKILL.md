@@ -42,14 +42,18 @@ reporting the change as done.
      `childList`, `characterData`, `characterDataOldValue`) and log, with a
      timestamp, every mutation record whose target sits inside a
      `[role=status]`, `[role=alert]` or `[aria-live]` element — added and
-     removed nodes and old values included. Observing the body catches a
-     region that is created or replaced during the flow, and reading the
+     removed nodes and old values included — and every added or removed
+     node that is, or contains, such an element, whatever the record's target
+     (a region inserted with its text already in it shows up only there).
+     Observing the body catches a region that is created or replaced during
+     the flow, and reading the
      records rather than the current text keeps intermediate values. The log
      shows a message that never appeared, one replaced before it could be
      read, and a repeat that changed nothing (`a11y` → *Status messages*). It
      shows what changed in the DOM, not what a screen reader said: say so in
      the report.
-   - **After removing something** (delete, dismiss, close), press Tab once and note where focus lands
+   - **After removing something** (delete, dismiss, close), note which
+     element has focus, then press Tab once and note the next stop
      (`a11y` → *Keyboard and focus*).
    - For colour, focus or motion changes, emulate `forced-colors: active` and
      `prefers-reduced-motion: reduce`; say so when the tooling can't.

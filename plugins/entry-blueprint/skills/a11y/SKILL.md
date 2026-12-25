@@ -66,8 +66,9 @@ unless the host project has adopted the rule as its own standard.
 - **The focused element is never entirely hidden** by content the author put
   on top — a sticky header, footer, banner or non-modal panel (SC 2.4.11).
   Content the user can move is judged at its initial position, and content
-  the user opened may cover focus if it can be dismissed without moving
-  focus. `scroll-padding` on the scroll container is the usual technique.
+  the user opened may cover focus if the user can reveal it without moving
+  focus — dismissing the content, scrolling with the keyboard, or changing
+  which layer is on top. `scroll-padding` on the scroll container is the usual technique.
 - **Focus is placed on purpose when content is removed.** SC 2.4.3 requires a
   focus order that keeps meaning and operability; when the focused element
   disappears — a deleted row, a dismissed message, a closed dialog or panel, a
@@ -76,8 +77,9 @@ unless the host project has adopted the rule as its own standard.
   returns focus to the control that opened it, or to the nearest logical
   control when that one is gone; a removed item hands it to the next item,
   else the previous one, else the list's heading or container
-  (`tabindex="-1"`). Verify by pressing Tab afterwards: the next stop must be
-  near where the user was, not the start of the page.
+  (`tabindex="-1"`). Verify where focus landed, then press Tab: the next
+  stop follows on from there. Leaving the page or wrapping to its start is
+  normal only when focus was restored to the last control.
 
 ### Skip link
 
@@ -139,7 +141,8 @@ house uses to meet it.
   live region or as the page's main content with focus moved to its heading;
   a blank or endlessly loading page is a failure.
 - `aria-busy="true"` is for a region rebuilt in several steps that should be
-  read once, when complete. Do not set it on a region whose intermediate
+  read once, when complete; set it back to `false` after the last update, on
+  failure too, or the result may never be announced. Do not set it on a region whose intermediate
   updates (progress) are meant to be announced: assistive technology may hold
   them back while it is busy.
 - One message per event. Do not announce what focus movement already announces.

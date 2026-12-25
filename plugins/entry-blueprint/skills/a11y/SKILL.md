@@ -49,7 +49,9 @@ unless the host project has adopted the rule as its own standard.
 - Headings introduce sections and never skip a level. **One `h1` per page**
   *(house rule — WCAG permits multiple `h1`s)*, normally the first heading
   inside `main`.
-- A descriptive `<title>`, formatted "Unique page - section - site".
+- A descriptive `<title>` (SC 2.4.2), formatted "Unique page - section - site"
+  *(house rule as to the format — WCAG requires only that the title describe
+  the page)*.
 
 ## Keyboard and focus
 
@@ -61,6 +63,17 @@ unless the host project has adopted the rule as its own standard.
   descendants — must not be focusable.
 - **Static content is never tabbable.** The one exception is `tabindex="-1"` on
   an element that needs programmatic focus.
+- **The focused element is never entirely hidden** by a sticky header, footer,
+  banner or non-modal panel (SC 2.4.11). Reserve the space with
+  `scroll-padding` on the scroll container rather than relying on where the
+  browser happens to scroll.
+- **Focus never falls to the page when content is removed.** When the focused
+  element disappears — a deleted row, a dismissed message, a closed dialog or
+  panel, a step that is replaced — move focus on purpose: a closed dialog
+  returns it to the control that opened it; a removed item hands it to the
+  next item, else the previous one, else the list's heading or container
+  (`tabindex="-1"`). Check `document.activeElement` afterwards: `<body>` means
+  the keyboard user was sent back to the top.
 
 ### Skip link
 
@@ -98,6 +111,28 @@ picker) exposes **one tab stop** and manages focus internally:
   arrow keys swap the attribute and call `.focus()`.
 - **`aria-activedescendant`** — the container is focusable and arrow keys update
   `aria-activedescendant="IDREF"`.
+
+## Status messages
+
+A message that appears without a page load and without taking focus — saved,
+failed, 12 results, loading, item removed — must reach assistive technology
+without moving focus (SC 4.1.3).
+
+- **Put it in a live region**: `role="status"` for success, progress and result
+  counts; `role="alert"` for an error the user must act on. Focus stays where
+  it is.
+- **The region exists before the text does.** A live region inserted together
+  with its message is often not announced: render the empty container up
+  front and change only its text.
+- **The same text twice is announced once.** A request that fails again with
+  the same message stays silent unless the region's content actually changes:
+  clear it before setting it, or make the text differ (a count, a time).
+- **An error state is a message too.** A page that cannot load its data — an
+  unknown id, an invalid parameter, a failed request — says so in text, in a
+  live region or as the page's main content with focus moved to its heading;
+  a blank or endlessly loading page is a failure.
+- A region that is being updated carries `aria-busy="true"` until it is done.
+- One message per event. Do not announce what focus movement already announces.
 
 ## Contrast and colour
 
@@ -212,11 +247,16 @@ region; everything in it stays reachable.
 - Informative images need a meaningful alternative — `alt` on `<img>`,
   `role="img"` plus `aria-label`/`aria-labelledby` on inline `<svg>`. Decorative
   ones are hidden: `alt=""`, or `aria-hidden="true"`.
-- Navigation is `<nav>` with lists and links. **Never `role="menu"` /
+- Navigation is a `<nav>` landmark; its links are grouped in lists *(house rule
+  as to the lists — WCAG requires the structure to be programmatically
+  determinable, which a list is the usual way to do)*. **Never `role="menu"` /
   `role="menubar"` for site navigation.** Expandable navigation toggles with a
   `<button>` carrying `aria-expanded`; `Escape` may close it.
 - Static tabular data uses `<table>` with `<th>` headers. `role="grid"` is only
-  for genuinely interactive grids — cells nested in rows, arrow-key navigation.
+  for a grid whose **cells are themselves interactive** — edited, selected or
+  activated one by one — so that moving between cells is something the user
+  needs. Read-only data stays a `<table>`, however it is styled; a grid then
+  takes on the composite-widget keyboard contract above.
 
 ## Final verification
 
@@ -225,7 +265,9 @@ nothing regressed — the sections are the checklist, and each rule lives only
 there:
 
 - *Structure and semantics*
-- *Keyboard and focus* (including the bypass mechanism and composite widgets)
+- *Keyboard and focus* (including the bypass mechanism, focus after removal
+  and composite widgets)
+- *Status messages*
 - *Contrast and colour*, *Forced colors / High Contrast*
 - *Reflow*, *Target size, timing and motion*
 - *Controls and labels*, *Forms*

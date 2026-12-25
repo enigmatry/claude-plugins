@@ -17,7 +17,15 @@ reporting the change as done.
    the backend, the lightest way that serves the screen you changed.
 3. **Open** a new tab — never reuse the user's tabs — and load the app.
 4. **Use the changed flow like a user**: the happy path and at least one
-   failure path (invalid input, an empty state). Warn the user before an action
+   failure path (invalid input, an empty state).
+   - **Load the screen's URLs with invalid parameters** — an id that does not
+     exist, a malformed or missing query value, a route the user may not open.
+     The page must say what is wrong, not stay blank or keep loading.
+   - **Make a failing request fail twice.** Repeat the action that failed
+     without reloading: the second failure must be reported again, and the
+     screen must not be left stuck (a spinner, a disabled button).
+   - **After removing something** (delete, dismiss, close), read
+     `document.activeElement`: `<body>` means focus was lost. Warn the user before an action
    that opens an `alert` / `confirm` / `prompt`: it can block the automation.
 5. **Console and network**: read the console for the app's errors and the
    network log for failed calls — an error page may hide the real status code,
@@ -29,7 +37,14 @@ reporting the change as done.
      pixels.
    - Compare `getBoundingClientRect()` of the affected elements (alignment,
      size, overflow).
-   - Tab through the changed UI: reading order, visible focus, no trap.
+   - Tab through the changed UI: reading order, visible focus, no trap, and
+     no focused element hidden under a sticky header or footer.
+   - **Record live-region text over time**, not at one instant: before the
+     flow, attach a `MutationObserver` to every `[role=status]`,
+     `[role=alert]` and `[aria-live]` element that logs its text with a
+     timestamp, then read the log afterwards. It shows a message that never
+     appeared, one that was replaced before it could be read, and a repeat
+     that changed nothing (`a11y` → *Status messages*).
    - For colour, focus or motion changes, emulate `forced-colors: active` and
      `prefers-reduced-motion: reduce`; say so when the tooling can't.
    - Markup moved between components: re-measure it — a style rule left behind

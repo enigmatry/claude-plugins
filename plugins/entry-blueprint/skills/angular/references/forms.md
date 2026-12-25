@@ -19,11 +19,23 @@ sanctioned exception to *no calls in a template* (`frontend-styling`), because
 classic form state is not a signal:
 `@if (form.controls.field.hasError('required')) { <p class="field-error">…</p> }`.
 
+## Submission
+
+- Submit through the form's submit event (`(ngSubmit)`), not a click handler on
+  the button, so Enter works.
+- The submit button stays enabled; an invalid submit marks every control as
+  touched (`markAllAsTouched()`), shows the errors and moves focus to the first
+  invalid control (`a11y` → *Forms*).
+- While the request is in flight, block a second submit and show that it is
+  pending; re-enable on success and on failure.
+- The save itself is a one-shot call in the handler (`angular` → *RxJS
+  boundary*), never an effect.
+
 ## Server-side validation
 
-Server-side validation errors are pushed back onto the form, not shown as a
-toast — use the project's `setServerSideValidationErrors`-style helper and its
-form-errors component.
+Server-side validation errors are pushed back onto the form, on the control
+they belong to, not shown as a toast — use the project's helper for mapping
+them, and its form-errors component.
 
 ## Organization
 
@@ -33,8 +45,32 @@ form-errors component.
 
 ## Signal Forms
 
-**Signal Forms** (`@angular/forms/signals`) make value and state signals
-(`form.email().value()`, `.errors()`, `.pending()`), removing the classic-forms
-getter exception described in the main skill. They landed as *experimental* in
-Angular 21 — **check your Angular version and the release notes before
-migrating a form onto them.**
+**Signal Forms** (`@angular/forms/signals`) make value and state signals,
+removing the classic-forms getter exception described in the main skill. They
+are stable from Angular 22 (`@publicApi 22.0`) and were experimental in 21 —
+check the installed version. A project on classic forms stays on them; moving
+a form over is a change of its own, not a side effect.
+
+```ts
+protected readonly model = signal<Login>({ email: '', password: '' });
+protected readonly loginForm = form(this.model, path => {
+  required(path.email, { message: $localize`:@@login.email-required:Enter your email` });
+  email(path.email, { message: $localize`:@@login.email-invalid:Enter a valid email` });
+});
+```
+
+- **The model is a signal the component owns**; the form is a view of it.
+  Bind with `[formField]="loginForm.email"` (import `FormField`), and the
+  `<form>` element with `[formRoot]`.
+- **Validation lives in the schema function**, not the template: the built-in
+  rules (`required`, `email`, `min`, `max`, `minLength`, `maxLength`,
+  `pattern`), `validate()` for a custom rule, `valueOf()` to read another
+  field for a cross-field rule, `validateHttp()` for a server check. Every
+  rule runs; validation does not stop at the first failure.
+- **Read state as signals** in the template: `touched()`, `invalid()`,
+  `errors()`, `pending()`. Show an error when the field is touched and
+  invalid. `valid()` is false while an async rule is pending.
+- **Submit with `submit(form, action)`**: it marks the fields touched, skips
+  the action while the form is invalid, and exposes `submitting()` for the
+  pending state. Server-side errors are returned from the action, each naming
+  the field it belongs to, and clear when the user edits that field.

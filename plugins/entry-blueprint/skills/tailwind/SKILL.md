@@ -44,8 +44,9 @@ description: How Tailwind CSS utility classes are used at Enigmatry — utilitie
   `data-[state=open]:`. Prefer an `aria-*` or `data-*` variant over a toggled
   class — the look then cannot drift from the state assistive technology reads.
 - **Responsive variants are mobile-first**: the bare utility is the smallest
-  screen, `sm:`/`lg:`… add from that width up. Never a `max-*:` variant to undo
-  a wider style.
+  screen, `sm:`/`lg:`… add from that width up. Never a `max-*:` variant —
+  the same rule as no `max-width` query (`frontend-styling` → *Layout and
+  responsive*).
 - **No `!` important modifier.** `frontend-styling` → *Native CSS* says what to
   do when an unlayered rule wins.
 - **No `@apply`.** A repeated cluster of utilities is a missing component —

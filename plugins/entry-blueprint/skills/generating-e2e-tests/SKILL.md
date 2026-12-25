@@ -47,7 +47,7 @@ that a given spec belongs to it.
 ### Deliberate exceptions
 
 Where an e2e suite departs from `frontend-foundations` and `typescript`. This
-is the complete list. Everything not named here — comments, braces, the two
+is the complete list. Everything not named here — comments, braces, the
 allowed casts, arrow-property class members, one declaration per file —
 applies unchanged, and the reference code in `references/` follows it.
 
@@ -170,6 +170,22 @@ Every test must be independently runnable, in any order, concurrently with other
 - **If mutating a record the test didn't create is genuinely unavoidable**, that needs a real cross-process lock, not a Playwright construct: an ownership token, a version/ETag check on the read-modify-write, guaranteed release in `finally`, and a lease timeout so a crashed run can't wedge the environment. A lock only binds writers that take it — a suite, a job, or a developer that doesn't can still read or overwrite the intermediate state, so it lowers the odds rather than removing them. Prefer a per-run tenant or an isolated environment. **Ask before introducing any of the three.**
 - **External services the team doesn't control** (payment, address lookup, maps) are mocked with `page.route`, unless the integration itself is under test and the service has a test environment. Where the flow opens a popup or a new tab, route on the context (`context.route`), because a page route misses the popup's first request; where the app registers a service worker, block it for the suite (`serviceWorkers: 'block'`), because requests it handles bypass routing. A route on the service's URL doesn't catch a request the app redirects there: when the app's own response sends the browser to the provider (a hosted payment page), use the provider's sandbox or a stub on the environment. Routing only reaches requests the browser makes: a call from the backend needs a sandbox or stub on the environment, so ask how the project handles it. Never mock the application's own API in an e2e test to make it pass. Never trigger a real payment, message or order.
 - Optional features skip inside the test, from configuration: `test.skip(!config.features.export, 'Feature is not enabled in this environment');`.
+
+### A read-only suite on fixtures
+
+Some suites create and change nothing: they read fixed seed data, or run the UI
+against mocked API responses (fixture files) by design. Record that in the
+project notes; for such a suite these rules **do not apply**:
+
+- teardown, the capture util and cleanup helpers (rule 2 and
+  `references/data-teardown.md`) — there is nothing to clean up;
+- run-marked unique keys — nothing is created that could collide;
+- "never mock the application's own API" — where mocked responses are the
+  suite's design, not a way to make one test pass.
+
+Everything else holds: page objects and selectors, the proof that a test can
+fail, expected results from a source, no mutation of the seed data, and
+fixtures that are kept in step with the real API's contract.
 
 ## Verify (don't skip)
 

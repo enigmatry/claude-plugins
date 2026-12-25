@@ -4,7 +4,7 @@ Project-specific companion to the shared `entry-blueprint:generating-e2e-tests` 
 
 ## Suite
 
-Path of the test project. The document with the run commands and prerequisites. Environments e2e tests may target. Playwright projects and when a spec belongs to which (logged in, logged out, phone), including any list in `playwright.config.*` a new folder must be added to.
+Path of the test project. Whether the suite is read-only on fixtures (fixed seed data or mocked API responses). The document with the run commands and prerequisites. Environments e2e tests may target. Playwright projects and when a spec belongs to which (logged in, logged out, phone), including any list in `playwright.config.*` a new folder must be added to.
 
 ## Reuse before you build
 

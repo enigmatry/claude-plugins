@@ -44,7 +44,10 @@ per file. The TypeScript delta:
 - **One class per file, one enum per file** — exported or not. A file may also
   declare that class's own input and result types (a request shape and its
   result beside the function that maps between them). **The bound is imports:**
-  anything a second file imports gets its own file.
+  a class, enum, function or constant that a second file imports gets its own
+  file. A type that only accompanies one declaration — its options, its
+  result, an alias of a generated type — stays in that declaration's file even
+  when it is imported along with it.
 - **Which suffixes exist is a framework/tooling question**, not a language one.
   Take the list from the generator's configuration, as the framework's skill
   describes.
@@ -55,7 +58,8 @@ per file. The TypeScript delta:
 ## Type system
 
 - **No `any`, implicit or explicit.** Use `unknown` plus narrowing.
-- **Allowed casts — the complete list.** These are the only two named exceptions
+- **Allowed casts — the complete list.** `as const` is a const assertion and
+  `satisfies` a check; neither is a cast and neither is restricted. These are the only three named exceptions
   to `frontend-foundations` → *no unchecked `as`*; any other `as` is a finding,
   stated reason or not. Downstream skills reference these — they never broaden
   them.
@@ -68,8 +72,13 @@ per file. The TypeScript delta:
      permitted only when the logic is complex enough to warrant direct access
      (the unit-testing skill owns the conditions). An end-to-end spec has no
      class under test and gets nothing from this rule.
+  3. **Typing an `any` a library hands you.** Where a library declares a value
+     as `any` (a component test fixture's `nativeElement`, a parsed JSON
+     body), give it the documented type at the point it is read —
+     `fixture.nativeElement as HTMLElement` — so nothing downstream is `any`.
+     Use the library's typed alternative when it has one.
 
-  **Never `as any`** in either form, and never reach for a cast to paper over a
+  **Never `as any`** in any form, and never reach for a cast to paper over a
   type you could narrow.
 - Discriminated unions for state machines and event types.
 - Centralize shared contracts; do not duplicate shapes.
@@ -120,8 +129,11 @@ Two consequences worth knowing:
 call, in every project, not a per-repo preference.
 
 - Use `async/await`, never `.then` chains.
-- **Never `void` a Promise** to silence `no-floating-promises` — that discards
-  the failure rather than handling it. Always `await` at the call site.
+- **Never `void` a Promise** to silence `no-floating-promises` — it tells the
+  linter the Promise is handled when nothing handles it. The caller neither
+  waits for the work nor sees it fail; the rejection surfaces only in the
+  global unhandled-rejection handler, away from the code that could recover.
+  Always `await` at the call site.
 - **Never an empty catch** — not `catch (_) {}`, not `catch (e) { }`. Catch at
   the boundary that can recover or tell the user; see `frontend-foundations`.
 - Route errors through the project's logging/telemetry utility, not bare

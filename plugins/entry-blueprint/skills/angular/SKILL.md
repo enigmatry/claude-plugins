@@ -28,7 +28,9 @@ is genuinely still on that pattern.
   cannot be avoided (`@Inject(SOME_TOKEN)` demanded by a framework base class) is
   the only exception; treat any new case as worth questioning.
 - **`inject()` goes in a field initializer** (or the constructor). The
-  constructor holds nothing else except `effect()` registrations.
+  constructor holds nothing else except registrations that need the injection
+  context: `effect()`, `afterNextRender()`, `afterRenderEffect()` and
+  `DestroyRef.onDestroy()`.
 - **A constant holding an `InjectionToken` is UPPER_SNAKE_CASE**
   (`API_BASE_URL`), however it is created — the named exception to
   `typescript`'s camelCase constants, because it sits in `providers` beside
@@ -141,6 +143,7 @@ for their status before migrating a form onto them.
 | `ngOnChanges` — react to input changes | `input()` signal + `computed()` or `effect()` |
 | `ngOnDestroy` — clean up subscriptions | `takeUntilDestroyed()` or `DestroyRef.onDestroy()` |
 | `ngAfterViewInit` — access child elements | `viewChild()` / `viewChildren()` |
+| `ngAfterViewInit` — DOM work after rendering | `afterNextRender()` once, `afterRenderEffect()` when it follows a signal |
 | `ngAfterContentInit` — projected content | `contentChild()` / `contentChildren()` |
 
 ```ts
@@ -169,8 +172,12 @@ Prefer, in this order:
 1. **`resource({ params, loader })`** for *data loading* tied to the component
    lifecycle. It owns the Promise and exposes `value()` / `status()` / `error()`
    / `isLoading()`. The loader must be **side-effect free** — it re-runs whenever
-   `params` change and on `reload()`. (Still developer preview in recent
-   versions, and the option names changed in v20 — check yours.)
+   `params` change and on `reload()`. For an HTTP read use
+   **`httpResource(() => url)`**, which builds the request from signals and
+   cancels a superseded one; it is for reads only — a POST, PUT or DELETE goes
+   through `HttpClient` in a handler. Both are stable from Angular 22
+   (`@publicApi 22.0`); before that they were experimental and the option names
+   changed in v20, so check the installed version.
 2. **`computed()` driven by `toSignal()`** for reactive derived data.
 3. **A route resolver (`ResolveFn`)** so data is ready before activation.
 4. **An app-level initializer** for app-wide async startup, or an explicit
@@ -198,6 +205,11 @@ because deciding when an Observable is the right shape is an Angular question.
   template or a `computed()`.
 - Never store a subscription solely to `.unsubscribe()` it when `firstValueFrom`
   would do.
+- **Exception: a request that must be cancelled when it is superseded** — a
+  typeahead, a list reloaded as its filter changes. `await firstValueFrom(...)`
+  cannot cancel, so an older response can land after a newer one. Keep it a
+  stream through `switchMap` (read with `toSignal()`), or use `resource()` with
+  the loader's `abortSignal`, or `httpResource()`, which cancel in flight.
 - Reaching for an Observable to model a single value is the anti-pattern this
   section exists to stop. A repo that pipes everything through RxJS is **debt,
   not a local convention**: leave existing code unless you are already in it, and
@@ -322,7 +334,8 @@ Import generated types and services through the project's path alias
 
 Confirm these against the repo before writing:
 
-- Angular version, and whether Signal Forms and `resource()` are past preview.
+- Angular version: `resource()`, `httpResource()` and Signal Forms are stable
+  from 22 and experimental before it.
 - Standalone vs NgModule, and any library that still forces an NgModule.
 - The selector prefix.
 - i18n mechanism — `$localize` vs `ngx-translate` — and the extraction script.

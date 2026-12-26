@@ -23,7 +23,8 @@ on that pattern.
 Before writing or reviewing, read `package.json` once and load what matches:
 
 - **The `@angular/core` major** → `references/angular-21.md` or
-  `references/angular-22.md`. This file holds what is true on both; a rule
+  `references/angular-22.md`. Where the declared range allows more than one
+  major, take it from the lockfile or the installed package. This file holds what is true on both; a rule
   that differs by version lives only there.
 - **`@enigmatry/entry-components` among the dependencies** →
   `references/entry-apps.md`.
@@ -52,7 +53,9 @@ asked for and scoped — never wholesale as a side effect.
   List every module or standalone dependency the template uses —
   `ReactiveFormsModule` included — explicitly in `imports`.
 - **Every new component is OnPush.** Whether that is written or implied
-  depends on the Angular major — see the version file. Never `Default`.
+  depends on the Angular major — see the version file. Never `Default`. The
+  one exception is a component that hosts, dynamically, children that rely
+  on eager checking; it says so where it sets the strategy.
 - **`inject()` for all DI** — never constructor injection. A decorator that
   cannot be avoided (`@Inject(SOME_TOKEN)` demanded by a framework base class) is
   the only exception; treat any new case as worth questioning.
@@ -279,7 +282,8 @@ would do.
 
 @defer (on viewport) { <app-heavy-chart [data]="chartData()" /> }
 
-@switch (status()) {
+@let currentStatus = status();
+@switch (currentStatus) {
   @case ('open') { <app-open-badge /> }
   @case ('closed') { <app-closed-badge /> }
   @default never;
@@ -287,7 +291,9 @@ would do.
 ```
 
 End an `@switch` over a closed union with `@default never;` where the installed
-version supports it: the compiler then reports a case that is missing.
+version supports it: the compiler then reports a case that is missing. The
+check does not work on a signal read or a function call, so capture the value
+with `@let` first.
 
 ### Choosing a `@for` track expression
 

@@ -46,8 +46,6 @@ description: Enigmatry Entry Blueprint code review checklist covering .NET 10 an
 - [ ] Domain entities: private setters, `Create(Command)` factory, `Update(Command)` method
 
 ### Angular / TypeScript
-- [ ] Front-end code reviewed with `entry-blueprint:frontend-code-review`, which loads the Angular, TypeScript, styling, testing and accessibility rules — they are not repeated here
-- [ ] Generated files in `src/app/features/` NOT edited manually
+- [ ] Front-end code reviewed with `entry-blueprint:frontend-code-review`, which loads the Angular, TypeScript, styling, testing and accessibility rules; only the blueprint's own checks follow
 - [ ] NSwag client regenerated if API contracts changed (`npm run nswag`)
-- [ ] New i18n keys reuse `shared.*` for generic labels; no duplicate keys
 

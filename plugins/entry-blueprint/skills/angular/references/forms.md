@@ -21,6 +21,8 @@ classic form state is not a signal:
 
 ## Submission
 
+Classic forms; a Signal Form submits as its own section describes.
+
 - Submit through the form's submit event (`(ngSubmit)`), not a click handler on
   the button, so Enter works.
 - The submit button stays enabled; an invalid submit marks every control as
@@ -46,12 +48,11 @@ them, and its form-errors component.
 ## Signal Forms
 
 **Signal Forms** (`@angular/forms/signals`) make value and state signals,
-removing the classic-forms getter exception described in the main skill. They
-are public API from Angular 22 and experimental on 21, where no form is
-started on them. A project on classic forms stays on them; moving a form over
-is a change of its own, not a side effect. In a brand-new app they are the
-default for hand-written forms; a generated form is never moved onto them by
-hand.
+removing the classic-forms getter exception described in the main skill. Whether
+a form may be started on them is decided by the version file and, for the
+kind of app, by `entry-apps.md` or `new-apps.md`; this section is how to
+write one. A project on classic forms stays on them; moving a form over is a
+change of its own, not a side effect.
 
 ```ts
 protected readonly model = signal<Login>({ email: '', password: '' });
@@ -76,7 +77,7 @@ protected readonly loginForm = form(this.model, path => {
 - **Wire the submit, `[formRoot]` alone does not**: either give the form its
   action in the options (`form(model, schemaFn, { submission: { action } })`),
   which `[formRoot]` then runs on submit, or call `submit(form, action)` from
-  the submit handler. Both mark the fields touched, skip the action while the
+  a handler on the native `(submit)` event — there is no `ngSubmit` here. Both mark the fields touched, skip the action while the
   form is invalid, and expose `submitting()` for the pending state. A pending
   async rule does not hold the submit back by default: with
   `submit(form, { action, ignoreValidators: 'none' })` a pending rule makes

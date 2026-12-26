@@ -8,17 +8,12 @@ skills of their own.
 ## What stays valid
 
 Moving an Entry app to a newer Angular major does not make it a new app.
-These are supported, and in existing code they are not review findings:
+What the main skill lists under *Older patterns in existing code* holds
+here, and two things on top of it are supported and are not findings:
 
-- generated feature modules, NgModules and `standalone: false` where the
-  generated output needs them;
-- reactive forms and Formly;
-- `zone.js` with `provideZoneChangeDetection()`;
-- `@Input()` / `@Output()`, `*ngIf` and class-based interceptors.
-
-New hand-written code uses the modern form the main skill describes.
-Existing code changes when someone is already working in it, or in a
-migration the user asked for and scoped.
+- generated feature modules, with `standalone: false` where the generated
+  output needs it;
+- Formly, in generated and in existing hand-written forms.
 
 ## Generated code
 
@@ -33,17 +28,18 @@ migration the user asked for and scoped.
   a generated form.
 - **Never move a feature from one output to the other as a side effect.** It
   is a migration, one feature at a time, when the user asks for it.
-- **A custom form control is a `FormValueControl` or a
-  `ControlValueAccessor`, never both** — pick the one the feature's output
-  expects.
+- **A custom form control implements one contract, never two**: a
+  `ControlValueAccessor`, or one of the signal-form control interfaces
+  (`FormValueControl`, or `FormCheckboxControl` for a checkbox-like one) —
+  the one the feature's output expects.
 
 ## Hand-written code in an Entry app
 
 - **A form follows the forms already in that app.** Signal Forms only where
   the team has chosen them for the app.
-- **The generated API clients return Observables.** A read is
-  `resource()` with `await firstValueFrom(client.call(...))` in the loader; a
-  write is awaited the same way in its handler. Never subscribe to one.
+- **The generated API clients return Observables.** They are one-shot calls,
+  so the main skill's *Async work in components* and *RxJS boundary* apply
+  as written: never subscribe to one.
 - **Naming and method style come from the shared ESLint config**
   (`@enigmatry/eslint-config`): the class and file suffixes
   (`ProductListComponent`, `product-list.component.ts`) and the

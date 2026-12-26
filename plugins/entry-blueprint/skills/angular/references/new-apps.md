@@ -10,7 +10,7 @@ on this stack. An existing app stays on the stack it has (`frontend-styling`
 - Tailwind CSS with the theme as the token source (`tailwind`).
 - The app's own components on native HTML; **Angular Aria**
   (`@angular/aria`) for the widgets native HTML cannot express.
-- Signal Forms for hand-written forms (`forms.md`).
+- Signal Forms for hand-written forms (`forms.md` → *Signal Forms*).
 - `httpResource()` for reads; `HttpClient` in a handler for writes.
 - Vitest for unit and component specs (`angular-testing`), Playwright for
   end-to-end (`generating-e2e-tests`).
@@ -35,6 +35,7 @@ on this stack. An existing app stays on the stack it has (`frontend-styling`
   tabs, menu and menubar, listbox, combobox and autocomplete, tree,
   accordion, toolbar, grid. It supplies behaviour and ARIA, not looks: the
   styling is the app's.
-- Never hand-roll the keyboard model of a widget it provides, and never wrap
-  a native control in one of its patterns. `a11y` holds the requirements
-  either way.
+- Never hand-roll the keyboard model of a widget it provides. Its patterns
+  go on native controls (a toolbar of `<button>`s); do not use one to replace
+  what a native element already does. `a11y` holds the requirements either
+  way.

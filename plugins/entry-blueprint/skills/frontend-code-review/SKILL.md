@@ -156,7 +156,8 @@ The impact, or the reason for the suggestion.
   generator or its template instead.
 - **Older patterns in existing code** — what `angular` → *Older patterns in
   existing code* lists, and what the framework's own update left behind
-  (`angular/references/angular-22.md`).
+  (`angular/references/angular-22.md`). They are not convention findings;
+  a defect in such code is still a finding.
 - **Blanket rules from generic checklists**: every `.subscribe()` or every
   plain class field, `@defer` or an optimized-image directive everywhere, a
   fetch backend that is already the default, reactive forms, NgModules or

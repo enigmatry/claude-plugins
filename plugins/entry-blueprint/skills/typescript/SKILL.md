@@ -100,9 +100,9 @@ per file. The TypeScript delta:
 ## Class method style
 
 **The project's lint config and existing code decide between arrow-function
-properties and plain methods** — follow whichever the project uses, and never
-mix the two in one class. Where it asks for arrow-function properties, declare
-every class method as a **`readonly` arrow-function property**:
+properties and plain methods** — follow whichever the project uses. The rest
+of this section is for a project on arrow-function properties, where every
+class method is declared as a **`readonly` arrow-function property**:
 
 ```ts
 readonly save = (): void => { ... };
@@ -111,7 +111,7 @@ private readonly buildFormModel = (employee: Employee): EmployeeFormModel => { .
 
 This keeps `this` bound when the member is passed as a callback.
 
-**Stay with method syntax only for:**
+**In such a project, method syntax remains only for:**
 
 - **Members a framework calls by name through an interface** — it looks them up
   on the prototype, so an arrow property is never invoked. (A UI framework's

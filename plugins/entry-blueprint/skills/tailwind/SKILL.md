@@ -1,6 +1,6 @@
 ---
 name: tailwind
-description: How Tailwind CSS utility classes are used at Enigmatry — utilities in templates, complete class names, theme tokens instead of arbitrary values, variants for state and breakpoints, no @apply, the theme as the single token source, and how utilities coexist with other stylesheets during a migration. Use this when writing or reviewing utility classes in a template, the theme, or the global CSS entry, in a project that has Tailwind installed, or when the user has asked for and scoped a migration to Tailwind. A project without Tailwind does not get it otherwise. Written for Tailwind 4. Builds on frontend-styling.
+description: How Tailwind CSS utility classes are used at Enigmatry — utilities in templates, complete class names, theme tokens instead of arbitrary values, variants for state and breakpoints, no @apply unless the project's own rule allows it, the theme as the single token source, and how utilities coexist with other stylesheets during a migration. Use this when writing or reviewing utility classes in a template, the theme, or the global CSS entry, in a project that has Tailwind installed, or when the user has asked for and scoped a migration to Tailwind. A project without Tailwind does not get it otherwise. Written for Tailwind 4. Builds on frontend-styling.
 ---
 
 # Tailwind CSS

@@ -12,11 +12,13 @@ what differs from the main skill on this version.
   experimental APIs, the config decides — raise it rather than disabling the
   rule inline.
 - **Signal Forms are experimental on 21. Do not start a form on them**; use
-  the form style the app already has (`forms.md`).
+  the form style the app already has.
 - **Services are `@Injectable({ providedIn: 'root' })`**; `@Service()` does not
   exist yet.
-- **Zone or zoneless follows the app.** An app that calls
-  `provideZoneChangeDetection()` or loads `zone.js` is a zone app and stays
-  one; changing that is a migration of its own.
+- **Zone or zoneless follows the app, and the bootstrap providers say
+  which**: an app that calls `provideZoneChangeDetection()` is a zone app and
+  stays one; changing that is a migration of its own. `zone.js` among the
+  dependencies proves nothing by itself — zoneless is this version's default
+  — and `TestBed` has defaults of its own.
 - **Moving to 22 is `ng update`, in a change of its own** — never as part of a
   feature. `angular-22.md` lists what the update leaves behind.

@@ -84,10 +84,11 @@ describe('ProductService', () => {
 - Call `TestBed.configureTestingModule` in `beforeEach`; Angular resets the
   TestBed between tests automatically.
 - **Prefer `await fixture.whenStable()` to a run of `fixture.detectChanges()`
-  calls.** It waits for the work Angular tracks — rendering, resources, HTTP
-  through the testing backend — not for a bare timer or promise the test
-  never awaited. Keep an explicit `detectChanges()` where the fixture does not
-  detect changes by itself.
+  calls.** It waits for the work Angular tracks — rendering and resources —
+  and in a zoneless test not for a bare timer or a promise nobody awaited. A
+  request through the HTTP testing backend is not tracked either: match and
+  flush it first, then await stability for what it renders. Keep an explicit
+  `detectChanges()` where the fixture does not detect changes by itself.
 - **A component spec asserts what the user sees** — rendered text, state of a
   control, an emitted output — not a private member. A component shared
   across features has a spec of its own.

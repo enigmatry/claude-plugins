@@ -12,7 +12,7 @@ description: Enigmatry Entry Blueprint code review checklist covering .NET 10 an
 - **API contract changed** without regenerating the NSwag TypeScript client (`npm run nswag`)
 - **Secret / credential** committed to code or config
 - **Build warning introduced** — `TreatWarningsAsErrors` is on; CI will fail
-- **Generated Angular file edited manually** — files under `src/app/features/` produced by `npm run codegen:run` must never be edited by hand; update the `CodeGeneration.Setup` configuration instead
+- **Generated Angular file edited manually** — a generated file is never edited by hand; change the code-generation configuration and regenerate (`entry-blueprint:angular` → `references/entry-apps.md`)
 - **NuGet version added to a `.csproj`** — all versions must be declared in `Directory.Packages.props` only
 
 ## 🟡 Requires discussion

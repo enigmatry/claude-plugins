@@ -15,15 +15,16 @@ what differs from the main skill on this version.
   Existing `@Injectable()` services stay as they are.
 - **An auto-provided service that should load lazily** is injected with
   `injectAsync()`. It does not apply to a service with
-  `autoProvided: false`: that one arrives with the lazy route that provides
-  it.
+  `autoProvided: false`: its code loads with a feature only when the
+  `providers` entry sits inside the lazily imported route file or component,
+  not in an eagerly loaded route table that imports it.
 - **`provideHttpClient()` needs no `withFetch()`** — it is deprecated because
   fetch is the default backend. `withXhr()` selects the older backend, which
   an app needs in the browser where it reports upload progress. Never on the
   server: server-side providers stay on fetch.
-- **Forms**: a hand-written form follows the forms the app already has.
-  Signal Forms are for an app that has chosen them, and the default only in
-  a brand-new app.
+- **Forms**: Signal Forms may be used on this version; whether a given app
+  uses them is its own choice (`entry-apps.md`, `new-apps.md`), and a
+  hand-written form otherwise follows the forms the app already has.
 
 ## What `ng update` leaves behind
 
@@ -43,7 +44,8 @@ into new code**. It is still reviewed for correctness like any other code.
   in the browser providers where the app shows upload progress; otherwise it
   goes in a separate change. Two places where what the update wrote is a
   defect, not a leftover: beside `withRequestsMadeViaParent()`, which throws
-  when the route loads, and in server-side providers.
+  in development mode as soon as those providers are evaluated and passes
+  unnoticed in a production build, and in server-side providers.
 
 Do not clear these in bulk, and do not silence a lint rule that reports them:
 how existing code is treated is decided in the project's lint config.

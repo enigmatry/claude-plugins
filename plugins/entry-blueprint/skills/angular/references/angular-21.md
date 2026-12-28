@@ -5,7 +5,9 @@ what differs from the main skill on this version.
 
 - **Change detection is set explicitly.** Every new component declares
   `changeDetection: ChangeDetectionStrategy.OnPush`; a component without the
-  setting is checked eagerly on this version.
+  setting is checked eagerly on this version. The exception the main skill
+  names — a host of dynamically created children that rely on eager checking
+  — leaves the setting out here, and says why.
 - **`resource()` and `httpResource()` are used here**, although the framework
   still labels them experimental on 21: they are the house's way of loading
   data on this version too. Where the project's lint config reports

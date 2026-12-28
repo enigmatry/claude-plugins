@@ -16,8 +16,9 @@ what differs from the main skill on this version.
 - **An auto-provided service that should load lazily** is injected with
   `injectAsync()`. It does not apply to a service with
   `autoProvided: false`: its code loads with a feature only when the
-  `providers` entry sits inside the lazily imported route file or component,
-  not in an eagerly loaded route table that imports it.
+  `providers` entry sits behind the lazy import — in the lazily imported
+  route file, component or feature NgModule — not in an eagerly loaded route
+  table that imports it.
 - **`provideHttpClient()` needs no `withFetch()`** — it is deprecated because
   fetch is the default backend. `withXhr()` selects the older backend, which
   an app needs in the browser where it reports upload progress. Never on the

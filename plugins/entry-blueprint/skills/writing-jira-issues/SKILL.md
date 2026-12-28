@@ -25,7 +25,7 @@ Bugs use a different register, because a defect report answers different questio
 
 Every claim in the issue must trace to something you read. In order:
 
-1. **Related issues, including comments.** Comments routinely amend acceptance criteria. Search for prior art on the same screen or query — prior art on the same area tells you which **type** to file. It never tells you the format: that is fixed by the contract in Step 3, never copied from an older issue.
+1. **Related issues, including comments.** Comments routinely amend acceptance criteria. Search for prior art on the same screen or query — prior art on the same area is a cross-check on the **type**, which the Step 2 table decides. It never tells you the format: that is fixed by the contract in Step 3, never copied from an older issue.
    **Always scan for a duplicate, and keep the result out of the issue.** If you find one, stop and tell the user in the chat — give the key and the distinguishing symptom, and let them decide whether to file, amend the existing issue, or drop it. If you find none, say nothing: a clean search is not a finding, and it never becomes a section, a note or a line in the description.
    **A precedent is not a duplicate, and it does belong in the issue.** An earlier issue that established the convention at stake, fixed the same mechanism elsewhere, or set the pattern this work follows goes in Background/context by key. The "say nothing" rule above covers the *search*, not what the search turns up.
 2. **`git log` on the area.** Recurring defects usually have a prior fix that names the mechanism.
@@ -57,7 +57,7 @@ Once you are filing, choose the type:
 | Product behaves incorrectly against intended behaviour, nobody asked for a change | **Bug** |
 | Internal change, no user-visible behaviour change | **Story** |
 | Performance: symptom reported, **cause not yet measured** | **Bug**, plus *What we know / don't* and *Technical pointers* |
-| Performance: **cause measured**, specific fix named | **Story**, plus *Investigation findings* and *Data-equivalence verification* |
+| Performance: **cause measured**, specific fix named | **Story**, plus *Investigation findings*, and *Data-equivalence verification* where its condition holds |
 
 **The performance discriminator is "has the cause been measured yet?", not "did a user complain?".** A complaint with no measurement is an investigation: the deliverable is a baseline and a diagnosis, which is Bug-shaped. A measured cause with a named reshape is planned work, which is Story-shaped.
 
@@ -67,31 +67,31 @@ Once you are filing, choose the type:
 
 ## Step 3 — Assemble the sections
 
-**The section lists below are closed. Never invent a section.** If something you want to say has no section, it belongs in an existing one, in a comment, or in the chat — not under a heading you made up. A reader scanning a tracker learns where each kind of information lives; a one-off heading breaks that for everyone, and headings invented to record your own process ("Analysis", "Findings so far", "Duplicates checked", "Assumptions") record work nobody asked to read.
+**The section lists in `story.md` and `bug.md` are closed. Never invent a section.** If something you want to say has no section, it belongs in an existing one, in a comment, or in the chat — not under a heading you made up. A reader scanning a tracker learns where each kind of information lives; a one-off heading breaks that for everyone, and headings invented to record your own process ("Analysis", "Findings so far", "Duplicates checked", "Assumptions") record work nobody asked to read.
 
 Work you did that produced no finding is not content. Say it in the chat if it matters.
 
 **Match the weight of the issue to the weight of the change.** The contract says which sections exist, not how long they run. A small change gets a short issue: three or four numbered points per behaviour section, a worked-examples table with a handful of rows, acceptance criteria in single figures. Reserve the long form for work that genuinely branches. Following every rule at maximum length produces an issue nobody finishes reading, which fails the same reader the contract is written for. If Current behaviour runs past about eight points, or acceptance criteria past about ten, you are probably describing the subsystem rather than the change.
 
+### Read the contract for your type
+
+**Read one of these now, before you write a section.** It lists the sections, their order, what each holds, and which ones the issue body carries.
+
+- Story → `story.md`
+- Bug → `bug.md`
+
+`examples.md` holds a complete worked Bug and Story, draft and body. Read it only when the contract leaves you unsure what a section should look like.
+
+**Changing a contract means changing `examples.md` in the same edit.** A stale example beats the rule it contradicts, because people copy what they can see.
+
 ### Two artefacts: the issue body and the attached draft
 
 Every issue you create produces two things.
 
-1. **The issue body.** A lean subset of the contract. Listed per template below.
+1. **The issue body.** A lean subset of the contract: the sections marked under "In the body" in the contract's table.
 2. **The full draft, as a markdown file, attached to the issue.** Every section the contract calls for, including the ones the body leaves out.
 
 The body is what people read in Jira. Keep it short enough to read in one pass. The attachment carries the complete analysis for whoever picks the work up.
-
-| Template | Sections in the issue body |
-|---|---|
-| **Story** | User story · Background/context (first paragraph only) · Current behaviour · Intended behaviour · Worked examples · Acceptance criteria — drop Worked examples when the rule does not branch |
-| **Bug** | Summary · Steps to reproduce · Expected · Actual (short prose, evidence verbatim) · Impact · Acceptance criteria |
-
-Everything else the contract produces goes to the attachment only:
-
-- **Story** — the rest of Background/context, Solution, Out of scope, and any optional section that applies.
-- **Bug** — Background/context, Notes, What we know / don't, Solution or Technical pointers, Out of scope, and any optional section that applies.
-- **Bug, Actual** — "short" governs the prose, not the evidence. The functional statement is a sentence or two, and the verbatim evidence (stack trace, log excerpt, generated SQL) stays in the body beneath it. A reader triaging a bug recognises it from the trace faster than from any description, so the evidence belongs where they will see it.
 
 Write the markdown file first, then cut the body down from it. Never write the body first and pad it out afterwards. Cutting keeps the two consistent; padding invents facts that were never analysed. Where users see another language than English, add the users' text the cut removed (see *UI language*). Save the body as a markdown file of its own too: the independent review (see *Verify*) reads both files.
 
@@ -99,122 +99,9 @@ Name the draft for its subject while you write it — `migration-run-summary.md`
 
 Write the description as **Markdown**, not wiki markup — `## Heading` and `-` bullets, never `h2.`.
 
-**Required and in-the-body are independent axes.** The full picture:
+### Open questions, Out of scope and Reference
 
-**Story** — ● always · ○ optional · — not in this template
-
-| Section | In the draft | In the body |
-|---|---|---|
-| User story | ● | ● |
-| Background/context | ● | first paragraph only |
-| Current behaviour | ● | ● |
-| Intended behaviour | ● | ● |
-| ↳ Worked examples | ● (drop when the rule does not branch) | ● |
-| Acceptance criteria | ● | ● |
-| Solution | ● | — |
-| Out of scope | ● | — |
-| Open questions | ○ | — |
-| Mockup · Copy & i18n | ○ UI change | — |
-| Investigation findings (measured) | ○ you have measurements | — |
-| Data-equivalence verification | ○ the change reshapes a query | — |
-| Dependencies | ○ | — |
-| Reference | ○ gated | — |
-
-**Bug**
-
-| Section | In the draft | In the body |
-|---|---|---|
-| Summary | ● | ● |
-| Background/context | ○ history only | — |
-| Steps to reproduce | ● | ● |
-| Expected | ● | ● |
-| Actual | ● | ● short prose, evidence verbatim |
-| Impact | ● | ● |
-| Acceptance criteria | ● | ● |
-| Notes | ● (drop when you tested no negatives) | — |
-| What we know / don't | ○ cause not yet measured | — |
-| Solution | ○ cause known | — |
-| Technical pointers | ○ cause unknown | — |
-| Out of scope | ○ | — |
-| Open questions · Dependencies | ○ | — |
-| Reference | ○ gated | — |
-
-A complete worked Bug and Story, draft and body, are in `examples.md`.
-
-**Changing this contract means changing `examples.md` in the same edit.** A stale example beats the rule it contradicts, because people copy what they can see. The same goes for `common-mistakes.md`.
-
-### Story — one contract for every Story
-
-What varies between stories is which *optional* sections get appended, plus one spine section: Worked examples.
-
-```
-User story          As a <role that exists in this product>, I want <capability>, so that <outcome>.
-Background/context  What today's behaviour is and why it is wrong, then where the rest of the
-                    product already does it correctly, then any precedent by key. Two or three
-                    paragraphs, no code. The first paragraph must stand alone — it is the only
-                    one the issue body carries, so it has to work as the whole justification.
-Current behaviour   Numbered. What happens now — error messages verbatim, see *UI language* — and
-                    what the user or system is left with as a result.
-Intended behaviour  Numbered. What must happen instead, including everything that stays the same,
-                    said explicitly ("nothing changes for these cases"). Bold every key term, and
-                    write every UI label as *UI language* says. The unchanged neighbours are the
-                    half a reader cannot infer.
-  Worked examples   A `###` sub-heading under Intended behaviour holding a decision table.
-Acceptance criteria Numbered flat list. One per worked-examples branch, plus what gets stored, plus
-                    the test expectation. Each independently verifiable by someone who read nothing
-                    else.
-                    ─── the issue body ends here; everything below is attachment-only ───
-Solution            Implementation-shaping notes: what changes, what drives the condition, and
-                    every trap the change leaves behind. Two or three structural bullets, plus one
-                    bullet per trap — never drop a trap to keep the section short.
-Out of scope        Decided exclusions a reader would otherwise assume are included — with the
-                    issue key if it lives elsewhere.
-```
-
-**The Current/Intended split is what makes the shape work.** A reader who knows neither can diff the two and see exactly what changes. Never collapse them into a single "Solution as rules" section — that forces every reader to reconstruct the delta themselves.
-
-**Intended behaviour is the contract; Solution is advice.** Intended behaviour states what the system must do, is verifiable by someone who never opens the code, and would still be true if the feature were rebuilt in a different stack. Solution describes *this* codebase as it stands: what to touch and what will bite. Acceptance criteria are written off Intended behaviour and the worked examples, never off Solution.
-
-**Solution must name the trap.** Its highest-value bullet is usually the one identifying code downstream that assumes a guarantee the change removes — a value that can now be absent, an ordering that no longer holds, a branch that becomes reachable. That bullet is invisible to every user and untestable as behaviour; omitting it means the implementer discovers it via a crash.
-
-**Worked examples are a decision table, not prose.** One column per input that steers the rule, plus an Outcome column. Mark the rows whose result changes. Include the unchanged rows — they are the regression set, and the acceptance criteria are written straight off the rows:
-
-| Input A | Input B | Input C | Outcome |
-|---|---|---|---|
-| no | – | empty | Rejected — "<the exact error message>" |
-| yes | Type 1 | empty | **Accepted (new)** |
-| yes | Type 1 | filled | Accepted — value retained alongside the flag |
-| yes | – | empty | Rejected — "<the exact error message>" |
-
-Cover, at minimum: each branch of the new rule, each branch that must stay unchanged, and the boundary where the two meet.
-
-**Omit Worked examples when the rule does not branch on inputs.** A query reshape, a performance fix, a change with one outcome for every case — there is nothing to tabulate, and a one-row table is noise.
-
-### Story — optional sections
-
-Append only the ones that apply, in this order, after **Out of scope**. All of them are attachment-only. Drop the heading entirely when it does not apply — an empty heading reads as unfinished work, not as a considered "none". A backend or tooling story typically uses none of them.
-
-```
-Open questions      Undecided things, each with its options. Never decide one silently.
-Mockup              UI change. Screenshots, one per state, captioned. If none exists yet, keep the
-                    heading and use it to name the states you need — never infer an unseen mockup.
-Copy & i18n         UI change. Table of new keys, each with its text in every UI language the
-                    product has. Drafted texts marked (to review), see *UI language*.
-Investigation findings (measured)   Where you have measurements. Environment, method and run count,
-                    then a before/after table.
-Data-equivalence verification       Where the change reshapes a query whose rows reach a consumer —
-                    a screen, an export, an API response. How output was proven unchanged. Not for
-                    a count, an existence check or any query whose rows nobody sees.
-Dependencies        Only when something genuinely follows or feeds this, by key.
-Reference           Only when the implementer could not find the code from the issue's own terms.
-                    Cap it at where to start; a twenty-file list is a reading assignment.
-```
-
-**A measured performance fix:** Current behaviour carries the real query in a fenced block, Intended behaviour the proposed one plus any alternative already rejected, with the reason. Acceptance criteria turn technical — execution plan, snapshots passing unmodified, before/after timings in the PR.
-
-**Add Reference only when the implementer has nothing to search on without it.** A well-written body already hands over the identifiers: the verbatim error message, the rule being changed, the entity, the field, the endpoint. Anyone can grep those, so a file list adds nothing and starts going stale the moment the code moves. Include the section only when the relevant code is genuinely unfindable from the issue's own terms — no distinctive string to search for, a generated or configuration-driven path, behaviour spread across a layer a reasonable search would not reach, or a surprising mechanism that needs pointing at. Then give the starting point, not the reading list. If you find yourself adding Reference to compensate for a vague Current behaviour, fix Current behaviour instead.
-
-**A user-facing story** is the base contract plus Mockup and Copy & i18n. The mockup illustrates the states; it does not replace the rules.
+These rules are the same for a Story and a Bug.
 
 **Put every open question to the requester while drafting, and drop the ones they answer.** The section carries only what is still genuinely undecided when the issue is created — a product call nobody has made yet, or a decision waiting on someone who is not in the conversation. Creating an issue that still asks something the requester already told you is a drafting failure, not diligence. Most issues end up with no Open questions at all.
 
@@ -236,73 +123,7 @@ Reference           Only when the implementer could not find the code from the i
 
 **The test is whether an alternative exists, not how rough the path looks.** A one-off operator CLI with no polish is still the only way that data gets in; a weakness there has no preferred alternative to fall back on, so it is a real backlog item. Rough and optional are different things.
 
-### Defect — Bug
-
-```
-Summary             What goes wrong, in which screen, under which combination of settings. An
-                    abstract: one or two sentences someone can triage from a list view. It
-                    deliberately compresses Actual — that duplication is the point.
-Background/context  Optional. Only when the defect has history a reader needs: the change it
-                    regressed from, a precedent issue that established the pattern, a prior fix
-                    that did not cover this path. Omit it for a defect that stands on its own —
-                    most do.
-Steps to reproduce  Role/permission needed, then numbered steps. Split into labelled cases when several inputs trigger it.
-Expected            The correct behaviour as a rule. Functional — what the user should see or get.
-Actual              The incorrect behaviour, precisely enough to become a test. Leads functional in
-                    a sentence or two; verbatim evidence (stack trace, generated SQL, log excerpt)
-                    goes beneath it, in the body as well as the draft.
-Impact              Who is affected and what they can no longer trust. This drives priority.
-Acceptance criteria Numbered flat list, each independently verifiable. Include the negative cases —
-                    what must stay untouched — and a criterion covering the reproduction from
-                    Steps to reproduce. Where the cause is unmeasured, the first criterion records
-                    a baseline — row count, environment, method, run count. A reported figure is
-                    never the baseline.
-                    ─── the issue body ends here; everything below is attachment-only ───
-Notes               Which inputs trigger it and — importantly — which do not. Tested only, so drop
-                    the heading when you tested no neighbouring cases. This is the one required
-                    section that disappears when it would be empty.
-```
-
-Optional, appended in this order after **Notes**. All of them are attachment-only:
-
-```
-What we know / don't Any bug whose cause is unknown, not only a performance one. A table:
-                    reported (not measured) · verified by reading code · not known · missing
-                    instrumentation. Pairs with Technical pointers — that lists the candidates,
-                    this bounds what is established.
-Solution            Where the cause is known and an approach has been chosen. Same meaning as in a
-                    Story: what to change and the trap it leaves behind. Numbered when there are
-                    alternatives, priority order, core change separated from optional follow-ups.
-Technical pointers  Where the cause is unknown. Candidate causes in priority order, each with the
-                    real code and file:line, prefixed "starting points from static reading, not a
-                    verified diagnosis." Never alongside Solution — see the routing table below.
-                    On an unmeasured performance bug this is the bulk of the issue.
-Out of scope        Decided exclusions a reader would otherwise assume are included — with the
-                    issue key if the work lives elsewhere. Not a log of the requester's decisions.
-Open questions / Dependencies / Reference   As for a Story, Reference gated the same way.
-```
-
-**Every negative in Notes must be one you tried.** A tested negative bounds the defect: it points at the mechanism, sizes the fix, and stops the implementer bouncing the ticket after a neighbouring case works. An assumed one ("probably doesn't affect exports") reads identically and closes off investigation on no evidence — drop it rather than hedge it.
-
-**Summary is an abstract, Background/context is history — they are not the same job.** Summary exists so someone can triage from a list view, so it stays at one or two sentences and compresses what Actual says at length. Background/context adds what Actual cannot: where this defect came from. A three-paragraph Summary carrying mechanism, row counts and precedent has stopped being skimmable — split the history out. Note the asymmetry with a Story: a Story's abstract is its `User story` line, and a Story always needs Background/context because a change needs justifying, whereas a defect justifies itself.
-
-**Expected and Actual are the Bug's functional description.** They hold behaviour, never a cause — the same standard Intended behaviour meets in a Story. "Expected: the query joins on the active agreement" is a cause masquerading as a requirement; write what the user should see or get.
-
-**The prohibition is on causes, not on observations.** A stack trace, a log excerpt or the generated SQL is what actually happened, so it belongs in Actual: lead with the functional failure in a sentence or two, then paste the evidence verbatim beneath it. Never summarise it away to keep the section "functional".
-
-**Technical pointers is gated on the cause being unknown**, not on the quality of the functional description. Where the cause *is* known, its content belongs in **Solution** instead:
-
-| Situation | Section |
-|---|---|
-| Cause known, approach chosen | **Solution** — what to change, and the trap it leaves behind |
-| Cause unknown, finding it is the deliverable | **Technical pointers** — candidate causes in priority order |
-| Cause obvious from the behaviour, no approach decided yet | Neither. Expected/Actual is enough |
-
-Never both. A technical guess alongside a chosen approach only anchors the developer on the guess. For an ordinary defect the cause is usually implied by the behaviour, so Technical pointers rarely applies here; when it does, see *Label hypotheses as hypotheses*.
-
-**An unmeasured performance bug:** Summary names the endpoint, the reported figure, and that it is unverified. Expected quotes the tier being targeted. Actual states the report as reported, naming the assumption it rests on. Technical pointers carries the weight.
-
-**Never promote a reported figure to an acceptance criterion.** A second-hand "about eight seconds" is not a baseline. The first criterion records one; until then the figure stays labelled as reported wherever it appears.
+**Add Reference only when the implementer has nothing to search on without it.** A well-written body already hands over the identifiers: the verbatim error message, the rule being changed, the entity, the field, the endpoint. Anyone can grep those, so a file list adds nothing and starts going stale the moment the code moves. Include the section only when the relevant code is genuinely unfindable from the issue's own terms — no distinctive string to search for, a generated or configuration-driven path, behaviour spread across a layer a reasonable search would not reach, or a surprising mechanism that needs pointing at. Then give the starting point, not the reading list. If you find yourself adding Reference to compensate for a vague Current behaviour, fix Current behaviour instead.
 
 ## Formatting
 
@@ -318,34 +139,7 @@ Where a project you are writing into visibly uses something else, follow the pro
 
 ### UI language
 
-**This applies when the product's users see another language than English.** When the UI is only in English, skip this section; nothing changes. Where it applies, it applies in every project, also when older issues there write UI text in another way.
-
-Write the issue in English. Each UI label, action and message gets an English name, and the text users see follows in brackets at the first mention, so that every reader can follow the issue and a tester can still find the text on the screen. After that, use only the English name.
-
-A label is a button, menu item, title, field, row state or tag. A message is an error, validation, notice or reason the system shows. An action counts when its name is on the screen, such as a button or a menu item. An action that the issue only describes ("the user adds a line by hand"), domain terms and all other words are in English only.
-
-**Take the English name from the product; never translate an existing text yourself.** Use the first of these that exists:
-
-1. **The product's English text**, from its translation files or its server-side language code.
-2. **The code identifier**, where the product has no English text: the action, command, enum member, setting, entity or field the text belongs to, as a developer would search for it. For a message that belongs to nothing else, its translation key. A product whose UI exists only in another language gets all its English names this way.
-3. **No English name**, where the product has neither: the users' text alone, and the English sentence around it says what it means.
-
-| English name | First mention | Every later mention |
-|---|---|---|
-| Product's English text, label or action | Both bold: **Grant exemption** (**Vrijstelling verlenen**) | **Grant exemption** |
-| Product's English text, message | Both quoted in full: "Date must not be in the future" ("Datum mag niet in de toekomst liggen") | "Date must not be in the future" |
-| Code identifier | Identifier in backticks, the users' text in brackets: `ExemptionStatus.Pending` (In behandeling). A message quoted in full: `DateInFuture` ("Datum mag niet in de toekomst liggen") | `ExemptionStatus.Pending` |
-| None | The users' text, bold for a label and quoted for a message, inside a sentence that explains it: the check stops with "Adres onbekend", the message that the address was not found | "Adres onbekend" |
-
-**Example input** — text a user types or says — is not a product text, so it has no English name to look up. Explain it in English with the users' text quoted in brackets: "two weeks" ("twee weken"). Later mentions use "two weeks". That English only explains the input, so it carries no mark.
-
-**Three places do not follow the first-mention rule.** The issue title uses only the English name, and it does not count as a first mention: `GrantExemption`, never `GrantExemption` (Vrijstelling verlenen). The Copy & i18n table gives every language for each key, also for a text mentioned earlier. In Steps to reproduce, example input has the users' text with it every time, because a tester has to type it exactly: "two weeks" ("twee weken").
-
-**Copy every text and identifier from the product, character for character,** including placeholders such as `{0}`. Texts are in its translation files or its server-side language code; identifiers are in the code. For a screen that was removed or changed, read them as they were before that change.
-
-**A new text that the issue introduces is a draft.** Write it in every UI language the product has, and mark each drafted text *(to review)* directly after it: **Grant exemption** *(to review)* (**Vrijstelling verlenen** *(to review)*). Where the product has no English text, the new key is its English name: `ExemptionGranted` ("Vrijstelling verleend" *(to review)*).
-
-**Count the first mention separately in the full draft and in the issue body.** The body of a Story leaves out everything in Background/context after the first paragraph, and the body of a Bug leaves out the whole section. A text introduced there would reach the body without the users' text. Each time you cut the body, read it from the top and add the users' text at the first mention of every label, action, message and example input. The body then differs from the draft at that point. That is intended, and no reviewer reports it.
+**When the product's users see another language than English, read `ui-language.md` before you write the draft.** It says how to write every label, action, message and example input. When the UI is only in English, skip it.
 
 ## Field conventions
 
@@ -395,7 +189,7 @@ The error, the cause and the stale exports did not disappear. They moved to Curr
 ## Content rules
 
 - **One rule beats exhaustive cases.** Where several different causes lead to the same outcome, write one rule that says so instead of a branch per cause. Every extra branch is behaviour to build, translate and test. "A line that does not commit is counted as failed" carries five causes; five criteria naming them separately carry the same meaning at five times the cost, and go stale the moment a sixth cause appears.
-- **Worked examples for any rule with arithmetic, boundary or combination semantics.** A notice-period or eligibility rule needs its edges spelled out in prose: *"if today is 31 May, the end date must be 30 June or later."* A rule driven by a combination of inputs — a validation rule, a permission matrix, a status transition — needs the decision-table form instead (see *Story*). Either way, three examples per branch beats a paragraph.
+- **Worked examples for any rule with arithmetic, boundary or combination semantics.** A notice-period or eligibility rule needs its edges spelled out in prose: *"if today is 31 May, the end date must be 30 June or later."* A rule driven by a combination of inputs — a validation rule, a permission matrix, a status transition — needs the decision-table form instead: one column per input, plus an outcome. In a Story that is the Worked examples section; in a Bug the table goes under Expected. Either way, three examples per branch beats a paragraph.
 - **Evidence verbatim, not paraphrased.** Paste the stack trace, the generated SQL, the measurement table, the error message (see *UI language*). Summarising evidence removes the part the developer needs.
 - **Label hypotheses as hypotheses.** When you traced a cause statically but could not reproduce it, say so and frame the section as diagnostic steps in priority order — *"starting points, not a verified diagnosis"*. An asserted wrong cause is worse than an honest list.
 - **Distinguish measured from reported.** State environment, method and run count for real numbers; mark estimates as estimates and say where they came from.
@@ -432,8 +226,9 @@ Create a sub-task by hand only for genuine one-off work outside that triad (e.g.
 
 - [ ] Sections match the contract for this work type; no invented headings.
 - [ ] The issue is sized to the change: behaviour sections in single figures, acceptance criteria around ten or fewer, unless the change genuinely branches that much.
-- [ ] Story: Current **and** Intended behaviour both present; what stays the same stated explicitly; the worked-examples table covers the unchanged rows as well as the new ones.
-- [ ] Bug: Summary is one or two skimmable sentences, history in Background/context; Expected and Actual functional with evidence verbatim under the lead; cause known → Solution, cause unknown → Technical pointers, never both.
+- [ ] Every trap the change leaves behind has a Solution bullet, in a Story and in a Bug with a known cause.
+- [ ] Story: the first Background paragraph stands alone; Current **and** Intended behaviour both present; what stays the same stated explicitly; the worked-examples table covers the unchanged rows as well as the new ones.
+- [ ] Bug: Summary is one or two skimmable sentences, history in Background/context; Expected and Actual functional with evidence verbatim under the lead; cause known → Solution, cause unknown → Technical pointers, never both; Notes lists only negatives you tested.
 - [ ] Acceptance criteria individually testable, no item bundling rules with "and", traced to Intended behaviour and the worked examples (or to Expected) — never to Solution.
 - [ ] Reachable negative and edge cases covered (empty, none eligible, no permission). Cases that cannot occur in operation were reported in the chat, and the expert's call on where they land was followed.
 - [ ] Causes sharing an outcome stated as one rule, not a branch each.
@@ -447,41 +242,11 @@ Create a sub-task by hand only for genuine one-off work outside that triad (e.g.
 - [ ] Full draft written to a markdown file, then attached or handed to the user to attach.
 - [ ] Body carries only the body subset for this template, cut down from the draft. Nothing in the body is absent from the attachment. Users see another language than English → every label, action, message and example input has the users' text at its first mention in the body.
 - [ ] Description written as Markdown, not wiki markup.
-- [ ] UI change → i18n table present, drafted texts marked *(to review)*.
+- [ ] Story that adds or changes UI text → i18n table present. Drafted texts marked *(to review)* in either type.
 - [ ] Labels/Components per the project; Priority set; Parent only an Epic the user named, otherwise empty.
 - [ ] Referenced keys are Stories/Bugs, not sub-tasks.
 - [ ] No `Implementation` / `Code review` / `Test` sub-tasks created.
-- [ ] Independent review run, and every finding fixed or rejected with a reason (see *Independent review*).
 
 ### Independent review
 
-Run this after the checklists above pass, and before you call the Jira tool that creates the issue or rewrites its description. You wrote the draft, so you are the worst reader to spot what it assumes. A reviewer in a fresh context sees only what you hand it. That is how the issue's reader will see it too.
-
-**Dispatch three reviewers in parallel, one per check.** Each is a fresh subagent, never a fork of yourself: a fork inherits your reasoning and confirms it. Reviewers read; none of them edits a file.
-
-| Reviewer | What it checks | What it reads |
-|---|---|---|
-| **Contract** | The contract is applied consistently. The sections match this issue type. Every required section is present. Each optional section is there only when its condition holds. No heading is invented. The body is exactly the body subset for the template, and every statement in the body also appears in the draft. Users' text in brackets that the body has at a first mention and the draft has elsewhere is not a difference (see *UI language*). Markdown, not wiki markup. The Formatting, Writing style and Content rules hold. | This `SKILL.md`, the draft file, the body file |
-| **Claims** | No unchecked assumption or claim. Every factual statement traces to a source: the code, a Jira issue or comment, `git log`, an attachment, or the requester's own words. A statement without a source is a finding. Four things are exempt: Open questions, a cause labelled as a hypothesis in Technical pointers, a figure labelled as reported, and the wording of a UI text marked *(to review)*. | The draft file, the body file, the sources |
-| **Errors** | No plain errors. Issue keys, identifiers, UI labels, actions and messages match the source character for character, in both languages where the issue gives two. An English name that is neither the product's English text nor a code identifier is a finding. A UI text marked *(to review)* has no source to match. Arithmetic and dates work out. Worked-example rows do not contradict each other. No acceptance criterion contradicts Intended behaviour, Expected or a worked-example row. Every fact the body states matches the draft; what the body leaves out is the body subset at work, not an error. Neither is users' text in brackets that the body has at a first mention and the draft has elsewhere. The Markdown renders. | The draft file, the body file, the sources |
-
-**Each reviewer prompt has four parts, in this order:**
-
-1. Its one check, copied from its row in the table above.
-2. The issue type, and the paths of the draft file and the body file.
-3. What to check against. For the contract reviewer: the path to this `SKILL.md`. For the claims and errors reviewers: every source you used — Jira keys, file paths, commits, attachments — and the requester's statements quoted verbatim from the chat, because the reviewer cannot see the chat.
-4. The return format: a list of findings, each with its location (section and quoted text), what is wrong, and the evidence (a source location, or "no source found"). Or the single line `No findings`.
-
-Hand over sources, not conclusions. Never tell a reviewer what you believe is true or which parts you are unsure of. A reviewer handed your hypothesis returns it confirmed.
-
-**Triage every finding against the source yourself.** A finding is a pointer, not a verdict; reviewers can be wrong. Either fix the draft and cut the body again from it, or reject the finding with a one-line reason. An unsourced claim has three outcomes. You find the source, and the claim stays. You cannot find one, and the claim goes. Or the answer is the requester's call, and it moves to Open questions with its options.
-
-**Re-run a reviewer after a substantive fix.** When a fix changed a fact, a section or an acceptance criterion, run the reviewer for that check again on the new files. Stop when every reviewer returns `No findings` or only findings you rejected. If a second round still turns up new findings, stop and show them to the user before creating anything.
-
-**Report the review in the chat, never in the issue.** In a line or two, tell the user what the reviewers found and what you changed. List each rejected finding with its reason. Like the duplicate scan, the review is process: it never becomes a section, a note or a comment.
-
-**When no subagent tool is available,** run the three checks yourself, one at a time, re-reading the files cold for each. Say in the chat that the review was not independent.
-
-## Common mistakes
-
-`common-mistakes.md` holds the quick-reference table, grouped by the same three stages as the Verify list above. Read it when reviewing a draft, or when something feels off. The contract above is the authority, and a new row goes in the stage it belongs to rather than at the end.
+**When both files are written and the checklists pass, read `independent-review.md` and follow it before you create or rewrite the issue.** It decides between one reviewer and three, and says what to hand them. Every finding is fixed or rejected with a reason.

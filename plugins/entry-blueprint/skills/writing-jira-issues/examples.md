@@ -4,7 +4,7 @@ Two complete issues for `writing-jira-issues` — one Bug, one Story. Each shows
 
 The domain is invented. Copy the shape, not the content.
 
-The product in Example 1 has an English UI. The users of the product in Example 2 see Dutch, so its labels, actions and messages follow *UI language* in `SKILL.md`.
+The product in Example 1 has an English UI. The users of the product in Example 2 see Dutch, so its labels, actions and messages follow `ui-language.md`.
 
 ---
 

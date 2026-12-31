@@ -69,7 +69,8 @@ Grouped by the same three stages as the Verify list in `SKILL.md`. Add a new row
 | Put a second actor or the mechanism in the `User story` line | One role, one capability, one outcome. The mechanism goes in the body sections. |
 | Shortened a sentence by dropping a fact | Repackage, don't trim. Same facts, more sentences. |
 | Reached for the impressive word | Plain English. Many readers are scanning, and not all are native speakers. |
-| Wrote UI labels, actions or messages in the users' language throughout, or translated ordinary domain terms | Labels, actions, messages and example input in English, with the users' text in brackets at the first mention. Nothing else gets a translation. See *UI language*. |
+| Wrote UI labels, actions or messages in the users' language throughout, or translated ordinary domain terms | Labels, actions, messages and example input in English, with the users' text in brackets at the first mention. Nothing else gets the users' text. See *UI language*. |
+| Translated a label, action or message the product has no English text for | Name it by its code identifier, with the users' text in brackets: `ExemptionStatus.Pending` (In behandeling). With no identifier either, keep the users' text alone and explain it in the sentence. See *UI language*. |
 
 ## Before you create
 

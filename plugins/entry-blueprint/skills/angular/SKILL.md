@@ -24,7 +24,11 @@ Before writing or reviewing, read `package.json` once and load what matches:
 
 - **The `@angular/core` major** → `references/angular-21.md` or
   `references/angular-22.md`. Where the declared range allows more than one
-  major, take it from the lockfile or the installed package. This file holds what is true on both; a rule
+  major, take it from the lockfile or the installed package. The two files
+  cover the supported majors. **An older major** uses `angular-21.md` — its
+  rules (explicit OnPush, `@Injectable`) are the safe ones there — and every
+  API this file names is first checked to exist in the installed package. **A
+  newer major** uses `angular-22.md`, checked the same way. This file holds what is true on both; a rule
   that differs by version lives only there.
 - **`@enigmatry/entry-components` among the dependencies** →
   `references/entry-apps.md`.
@@ -328,15 +332,18 @@ Angular adds:
 - **State is a class binding** — `[class.selected]="isSelected()"`, or `[class]`
   bound to a `computed()` — or an attribute binding (`[attr.aria-expanded]`)
   where the project's styling reads state from attributes. No `[style.x]`,
-  `[ngStyle]` or `style="…"`.
+  `[style.--name]`, `[ngStyle]` or `style="…"`, for a value known only at
+  runtime either (`frontend-styling` → *Markup* says what to do then).
 - **The host element is styled through a class, never `:host`.** No `:host`,
   `:host()` or `:host-context()` in a component stylesheet. Give the host a
   class — `host: { class: 'order-panel' }` in the decorator — which also
   replaces a wrapper element inside the template.
 - **That class is styled where the element is rendered**: in the stylesheet of
   the component whose template contains it, because the host carries that
-  parent's encapsulation attribute; a routed page's host, which no template
-  renders, in the global styles. A rule for the host class in the component's
+  parent's encapsulation attribute. A host that no template renders — a
+  routed page, a component created dynamically such as a dialog's content —
+  is styled through its class in the global styles, the exception
+  `frontend-styling` → *Where a style goes* names. A rule for the host class in the component's
   own stylesheet never matches. An ancestor-driven variant is a class the
   parent binds on the element, not a selector reaching up.
 - **Encapsulation stays on.** Never `::ng-deep`, `/deep/` or `>>>`.

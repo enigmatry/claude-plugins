@@ -13,7 +13,7 @@ readonly getRow = (text: string): Locator => this.rows.filter({ hasText: text })
 
   Don't add `.first()` to make a strict-mode error go away: two rows for one unique key can be the bug (a double save), and `.first()` hides it.
 
-- **Members are `readonly` arrow-function properties**, as `typescript` requires of every class — Playwright calls nothing on a page object by name, so none of the method-syntax carve-outs apply. Declare them after the locator fields they read.
+- **Members follow the e2e project's lint config and its existing page objects.** Where neither decides, they are `readonly` arrow-function properties — this skill's default, since Playwright calls nothing on a page object by name and a member then stays bound when it is passed around. Declare them after the locator fields they read.
 - Scope dialog-only controls so they can't match the page behind the dialog: `page.getByRole('dialog').getByTestId(…)`.
 - Member naming: `clickX()`, `fillX(value)`, `selectX(value)`, `getX(): Locator` for assertions, and `armXCapture(uniqueKey): CreateCapture` for creates — a one-line delegate to the project's capture util, never hand-rolled (see `data-teardown.md`).
 - Synchronize with `waitForResponse` or `locator.waitFor` — never `waitForTimeout`, and never `waitForLoadState('networkidle')`: a quiet network says nothing about whether the page is ready, and background requests make it arrive late or not at all.

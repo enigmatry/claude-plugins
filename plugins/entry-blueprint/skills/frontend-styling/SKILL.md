@@ -51,7 +51,10 @@ Take the first that the project's stack offers:
 3. **A rule in the component's stylesheet** — the component's own look, and
    what utilities cannot say readably.
 4. **A rule in the global styles** — an element default, a token, a shared
-   class. Never one component's look.
+   class. Never one component's look, with one exception: the class of a
+   component's root element that no template renders (a routed page, content
+   created at runtime), which only the global styles can reach. Keep that
+   rule to the element's own box.
 
 ## Markup
 
@@ -62,7 +65,12 @@ Take the first that the project's stack offers:
 - **No wrapper element** added only to carry a layout class — use one that
   exists. Grouping siblings that have no semantic parent (label, input, error)
   is fine.
-- **No inline `style="…"`** and no script that sets `element.style`. State is a
+- **No inline `style="…"`, no style binding and no script that sets
+  `element.style`** — not for a value known only at runtime either (a progress
+  width, a measured position). When a case seems to need one, **stop and ask
+  the user**: they find another way or grant an exception for that case, and
+  it is never introduced without them. One already in the code is not copied.
+  State is a
   class the stylesheet reads. Where the project's utility framework styles
   from a native or ARIA attribute through its variants, that attribute is the
   state — hand-written stylesheets still select by class.
@@ -137,7 +145,10 @@ override a third-party style, and the choice is about scope:
    selectors in the same order** as the vendor, loaded after it. This is the
    only place a vendor-generated class may be targeted.
 2. **Locally** — introduce **your own class** and override with a deeper
-   selector under it. Never by piercing a framework's style encapsulation.
+   selector under it. Never by piercing a framework's style encapsulation,
+   so under scoped styles this reaches only elements in your own template:
+   what a vendor component renders inside itself is changed through its
+   theming API or the global overrides stylesheet.
 
 ## Layout and responsive
 

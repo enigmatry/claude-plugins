@@ -48,7 +48,7 @@ that a given spec belongs to it.
 
 Where an e2e suite departs from `frontend-foundations` and `typescript`. This
 is the complete list. Everything not named here — comments, braces, the
-allowed casts, arrow-property class members, one declaration per file —
+allowed casts, the project's class method style, one declaration per file —
 applies unchanged, and the reference code in `references/` follows it.
 
 - **Run-unique randomized keys (UUID/timestamp) are required** — fixed values

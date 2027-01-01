@@ -6,7 +6,14 @@
 # - PreToolUse (Edit|Write|MultiEdit) of a *Fixture.cs / *Tests.cs file: block
 #   (exit 2 + stderr) until that marker exists.
 raw=$(cat)
-. "$(dirname "$0")/hook-enabled.sh"
+. "${0%/*}/hook-enabled.sh"
+
+# Most edits and skills are none of this hook's business. Let them through before
+# the parsing below starts its processes, which can take seconds on Windows.
+case "$raw" in
+  *'Fixture.cs"'*|*'Tests.cs"'*|*csharp-unit-tests*) ;;
+  *) exit 0 ;;
+esac
 
 field() {
   printf '%s' "$raw" | sed -n "s/.*\"$1\"[[:space:]]*:[[:space:]]*\"\([^\"]*\)\".*/\1/p" | head -n 1

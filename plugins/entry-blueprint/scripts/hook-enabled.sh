@@ -5,8 +5,13 @@
 # enables none, and a list enables only the hooks it names, by script name without
 # the .sh extension, separated by spaces or commas. Renaming a script renames its
 # switch, so update the README's hook table and tell consuming projects.
-case " $(printf '%s' "${ENIGMATRY_ENABLED_HOOKS:-all}" | tr ',' ' ') " in
-  *" all "*) ;;
-  *" $(basename "$0" .sh) "*) ;;
+#
+# Starts no process: on a busy Windows machine each one can take a second, and
+# this runs for every hook.
+hook=${0##*/}
+hook=${hook%.sh}
+case " ${ENIGMATRY_ENABLED_HOOKS:-all} " in
+  *[\ ,]all[\ ,]*) ;;
+  *[\ ,]"$hook"[\ ,]*) ;;
   *) exit 0 ;;
 esac

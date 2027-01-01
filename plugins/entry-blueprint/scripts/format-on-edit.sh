@@ -7,7 +7,13 @@
 # If the formatter changed the file, tell Claude to re-read it before the next
 # edit, otherwise the next Edit will be refused as "modified since read".
 raw=$(cat)
-. "$(dirname "$0")/hook-enabled.sh"
+. "${0%/*}/hook-enabled.sh"
+
+# Let other files through before the parsing below starts its processes.
+case "$raw" in
+  *'.cs"'*) ;;
+  *) exit 0 ;;
+esac
 
 command -v dotnet >/dev/null 2>&1 || exit 0
 

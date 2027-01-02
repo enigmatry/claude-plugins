@@ -13,6 +13,11 @@ description: Angular authoring conventions, written modern-first (signals, stand
 > the app's own components, and a component library has a skill of its own
 > that loads when the project depends on it. The one exception is
 > `references/new-apps.md`, which names the stack a brand-new app starts on.
+>
+> It holds the house's choices and the known traps, not a description of the
+> framework: how an API works comes from the documentation of the installed
+> version, or from the Angular team's own `angular-developer` skill where the
+> project has it. Where that and this file differ on a choice, this file wins.
 
 Written modern-first: signals, standalone, `inject()`, control-flow blocks.
 Notes marked *(NgModule projects)* apply only when the repo is genuinely still
@@ -241,8 +246,10 @@ protected readonly run = httpResource<Run>(() => `/api/runs/${this.runId()}`);
   call that accepts one.
 - **Reading `value()` after a failed load throws.** Guard with `hasValue()`,
   or branch on `error()` first.
-- **Every screen that loads data handles four states**: loading, empty,
-  failed with a way to retry (`reload()`), and loaded.
+- **Every screen that loads data handles its states**: loading, empty,
+  failed with a way to retry (`reload()`), loaded — and out of date, when a
+  reload is running over data already shown (`isLoading()` while `hasValue()`):
+  keep the old data visible and say it is being refreshed.
 
 ## RxJS boundary
 

@@ -71,9 +71,14 @@ protected readonly loginForm = form(this.model, path => {
   field for a cross-field rule, `validateHttp()` for a server check. Every
   synchronous rule runs — validation does not stop at the first failure — and
   an async rule runs only once the synchronous ones pass.
+- **One schema per form.** Every rule of the form is in the schema function
+  passed to `form()`; none is added from a handler or a child component.
 - **Read state as signals** in the template: `touched()`, `invalid()`,
-  `errors()`, `pending()`. Show an error when the field is touched and
-  invalid. `valid()` is false while an async rule is pending.
+  `errors()`, `pending()`. Show an error once the field is touched or the
+  form has been submitted, not before. `valid()` is false while an async
+  rule is pending.
+- **A failed submit moves focus to the first invalid field**, and the submit
+  button is never disabled to block invalid input (`a11y` → *Forms*).
 - **Wire the submit, `[formRoot]` alone does not**: either give the form its
   action in the options (`form(model, schemaFn, { submission: { action } })`),
   which `[formRoot]` then runs on submit, or call `submit(form, action)` from

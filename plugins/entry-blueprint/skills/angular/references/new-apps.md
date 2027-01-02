@@ -16,7 +16,10 @@ on this stack. An existing app stays on the stack it has (`frontend-styling`
   end-to-end (`generating-e2e-tests`).
 - File and class names as the generator's defaults give them (`angular.json`).
 - Lint from the first commit, so that what a rule can check is not left to
-  review.
+  review or to these skills: the Angular rules for OnPush, signal inputs and
+  queries, `inject()`, standalone and control flow; a rule against
+  experimental APIs; a linter for the utility classes; import boundaries
+  between features; no skipped or focused tests.
 
 ## Zoneless
 

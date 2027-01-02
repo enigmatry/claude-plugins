@@ -1,12 +1,13 @@
 ---
 name: a11y
-description: Accessibility — WCAG 2.2 Level AA conformance for user-facing UI. Use this whenever building or reviewing a UI component, form, navigation or user-facing HTML/Angular template, or when asked for an accessibility or screen-reader review. It defines what the UI must achieve for users; how the markup and SCSS are built is frontend-styling.
+description: Accessibility — WCAG 2.2 Level AA conformance for user-facing UI. Use this whenever building or reviewing a UI component, form, navigation or user-facing HTML/Angular template, or when asked for an accessibility or screen-reader review. It defines what the UI must achieve for users; how markup and stylesheets are built is frontend-styling.
 ---
 
 # Accessibility — WCAG 2.2 AA
 
-> Read `frontend-foundations` first. `frontend-styling` owns SCSS architecture
-> and the token system; this file owns what those styles must achieve.
+> Read `frontend-foundations` first. `frontend-styling` owns how markup and
+> stylesheets are built and the token system; this file owns what they must
+> achieve.
 
 **Normative vs house rules.** An unmarked rule in this file is a WCAG 2.2 AA
 conformance requirement — in review, a violation is 🟡 IMPORTANT per
@@ -19,7 +20,9 @@ unless the host project has adopted the rule as its own standard.
 - Conform to [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). Go beyond
   minimum conformance where it meaningfully improves usability.
 - **Use the project's component library's patterns.** Do not recreate a component
-  it already provides. If unsure, copy an existing usage in the repo. The result
+  it already provides. Inside a migration off that library (`frontend-styling`
+  → *The project's stack decides*) the replacement meets every requirement in
+  this file. If unsure, copy an existing usage in the repo. The result
   must still have a correct accessible name/role/value, keyboard behaviour, focus
   management, visible label and sufficient contrast.
 - **No library component for the job? Prefer native HTML over ARIA.** Add ARIA
@@ -46,7 +49,9 @@ unless the host project has adopted the rule as its own standard.
 - Headings introduce sections and never skip a level. **One `h1` per page**
   *(house rule — WCAG permits multiple `h1`s)*, normally the first heading
   inside `main`.
-- A descriptive `<title>`, formatted "Unique page - section - site".
+- A descriptive `<title>` (SC 2.4.2), formatted "Unique page - section - site"
+  *(house rule as to the format — WCAG requires only that the title describe
+  the page)*.
 
 ## Keyboard and focus
 
@@ -58,6 +63,23 @@ unless the host project has adopted the rule as its own standard.
   descendants — must not be focusable.
 - **Static content is never tabbable.** The one exception is `tabindex="-1"` on
   an element that needs programmatic focus.
+- **The focused element is never entirely hidden** by content the author put
+  on top — a sticky header, footer, banner or non-modal panel (SC 2.4.11).
+  Content the user can move is judged at its initial position, and content
+  the user opened may cover focus if the user can reveal it without moving
+  focus — dismissing the content, scrolling with the keyboard, or changing
+  which layer is on top. `scroll-padding` on the scroll container is the usual technique.
+- **Focus is placed on purpose when content is removed.** SC 2.4.3 requires a
+  focus order that keeps meaning and operability; when the focused element
+  disappears — a deleted row, a dismissed message, a closed dialog or panel, a
+  replaced step — leaving focus to the browser rarely meets it. The order to
+  use *(house rule — WCAG accepts any logical destination)*: a closed dialog
+  returns focus to the control that opened it, or to the nearest logical
+  control when that one is gone; a removed item hands it to the next item,
+  else the previous one, else the list's heading or container
+  (`tabindex="-1"`). Verify where focus landed, then press Tab: the next
+  stop follows on from there. Leaving the page or wrapping to its start is
+  normal only when no tabbable element follows the place focus was put.
 
 ### Skip link
 
@@ -91,10 +113,49 @@ also conforms)*.
 A component with internal arrow-key navigation (tabs, listbox, menu, grid, date
 picker) exposes **one tab stop** and manages focus internally:
 
+- **Do not hand-roll one the project can get ready-made** *(house rule — a
+  correct hand-written widget also conforms)*. A headless widget library the
+  project already has (Angular Aria in an Angular app, for instance) supplies
+  the keyboard model and ARIA; a hand-written one is the last resort. Its
+  patterns sit on native controls (a toolbar of `<button>`s); what is wrong is
+  using one to replace or repeat semantics a native element already has.
+- **`role="toolbar"` is for a group of three or more controls** *(house rule,
+  after the ARIA Authoring Practices)*. The role only announces the group: the
+  single tab stop and the arrow keys have to be implemented, by the library
+  or by focus management. For two buttons that costs more than it gives.
 - **Roving tabindex** — exactly one item has `tabindex="0"`, all others `-1`;
   arrow keys swap the attribute and call `.focus()`.
 - **`aria-activedescendant`** — the container is focusable and arrow keys update
   `aria-activedescendant="IDREF"`.
+
+## Status messages
+
+A message that appears without a page load and without taking focus — saved,
+failed, 12 results, loading, item removed — must reach assistive technology
+without moving focus (SC 4.1.3).
+
+That outcome is the requirement; the rules below are the techniques this
+house uses to meet it.
+
+- **Put it in a live region**: `role="status"` for success, progress and result
+  counts; `role="alert"` for an error the user must act on. Focus stays where
+  it is.
+- **The region exists before the text does.** A live region inserted together
+  with its message is often not announced: render the empty container up
+  front and change only its text.
+- **The same text twice is announced once.** A request that fails again with
+  the same message stays silent unless the region's content actually changes:
+  clear it before setting it, or make the text differ (a count, a time).
+- **An error state is a message too.** A page that cannot load its data — an
+  unknown id, an invalid parameter, a failed request — says so in text, in a
+  live region or as the page's main content with focus moved to its heading;
+  a blank or endlessly loading page is a failure.
+- `aria-busy="true"` is for a region rebuilt in several steps that should be
+  read once, when complete; set it back to `false` after the last update, on
+  failure too, or the result may never be announced. Do not set it on a region whose intermediate
+  updates (progress) are meant to be announced: assistive technology may hold
+  them back while it is busy.
+- One message per event. Do not announce what focus movement already announces.
 
 ## Contrast and colour
 
@@ -146,7 +207,9 @@ picker) exposes **one tab stop** and manages focus internally:
 ## Reflow (SC 1.4.10)
 
 At 320px wide, nothing essential may be removed, obscured or truncated, and the
-user must not scroll horizontally to read multi-line text.
+user must not scroll horizontally to read multi-line text. Content that needs
+two dimensions (a data table, a map) may scroll sideways inside its own
+region; everything in it stays reachable.
 
 - Multi-column layouts stack to a single column; text wraps; controls rearrange
   vertically.
@@ -207,11 +270,18 @@ user must not scroll horizontally to read multi-line text.
 - Informative images need a meaningful alternative — `alt` on `<img>`,
   `role="img"` plus `aria-label`/`aria-labelledby` on inline `<svg>`. Decorative
   ones are hidden: `alt=""`, or `aria-hidden="true"`.
-- Navigation is `<nav>` with lists and links. **Never `role="menu"` /
+- Navigation is a `<nav>` landmark; its links are grouped in lists *(house rule
+  as to the lists — WCAG requires the structure to be programmatically
+  determinable, which a list is the usual way to do)*. **Never `role="menu"` /
   `role="menubar"` for site navigation.** Expandable navigation toggles with a
   `<button>` carrying `aria-expanded`; `Escape` may close it.
-- Static tabular data uses `<table>` with `<th>` headers. `role="grid"` is only
-  for genuinely interactive grids — cells nested in rows, arrow-key navigation.
+- Static tabular data uses `<table>` with `<th>` headers. `role="grid"` is for a
+  widget in which the user needs to move between cells with the keyboard —
+  because the cells are operated (edited, selected, activated) or hold
+  controls. Ask whether the cells are interactive, not whether arrow keys
+  could be added. A grid's cells are nested in rows (`row` → `gridcell`) and
+  it takes on the composite-widget keyboard contract above. Data that is only
+  read stays a `<table>` *(house rule — ARIA also allows a read-only grid)*.
 
 ## Final verification
 
@@ -220,7 +290,9 @@ nothing regressed — the sections are the checklist, and each rule lives only
 there:
 
 - *Structure and semantics*
-- *Keyboard and focus* (including the bypass mechanism and composite widgets)
+- *Keyboard and focus* (including the bypass mechanism, focus after removal
+  and composite widgets)
+- *Status messages*
 - *Contrast and colour*, *Forced colors / High Contrast*
 - *Reflow*, *Target size, timing and motion*
 - *Controls and labels*, *Forms*

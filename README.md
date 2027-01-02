@@ -21,13 +21,17 @@ vertical-slice projects built on the
 |---|---|
 | `entry-blueprint:aspnet-rest-apis` | .NET Web API features: MediatR, Autofac, FluentValidation, vertical slices |
 | `entry-blueprint:csharp-unit-tests` | C# tests: NUnit 4, Shouldly, FakeItEasy, Verify, builders and code books; integration-test profiles in its references |
-| `entry-blueprint:generating-e2e-tests` | Playwright e2e specs: page objects, API teardown, shared-environment safety |
+| `entry-blueprint:generating-e2e-tests` | Playwright e2e specs, framework-independent: expected results, page objects, API teardown, shared-environment safety, failure triage, review checklist |
 | `entry-blueprint:code-comments` | Any file that can hold a comment, build, config and pipeline files included: when a comment is allowed, and where explanation goes instead |
 | `entry-blueprint:frontend-foundations` | Every front-end task: naming, code shape, failure handling, security |
 | `entry-blueprint:typescript` | Any TypeScript file: naming, type system, async/await, module boundaries |
-| `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()` |
-| `entry-blueprint:angular-testing` | Spec files on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
-| `entry-blueprint:frontend-styling` | `.html`/`.scss`: semantics, SMACSS naming, SCSS modules, tokens, breakpoints |
+| `entry-blueprint:angular` | Angular components, services, directives, templates: signals, standalone, `inject()`, data loading, component styling, forms, i18n; reference files per Angular major (21, 22), for Entry apps and for brand-new apps |
+| `entry-blueprint:angular-testing` | Unit and component specs on Vitest, incl. migrating a repo off Jest/Jasmine/Karma |
+| `entry-blueprint:frontend-styling` | Any template or stylesheet, whatever the stack: staying on the project's stack, semantics, tokens, class naming, selectors; native CSS where the project uses it |
+| `entry-blueprint:tailwind` | Projects with Tailwind installed, or a scoped migration to it: utility classes, the theme as token source (Tailwind 4) |
+| `entry-blueprint:scss` | Projects on SCSS: scss-foundation, SCSS modules, Stylelint contract, SCSS unit tests; converting a file in a scoped migration |
+| `entry-blueprint:angular-material` | Projects on Angular Material and the Entry/Formly components built on it: using and styling it; migrating a component in a scoped migration |
+| `entry-blueprint:browser-verification` | Checking a UI change in a real browser: flows, breakpoints, reflow, keyboard, before/after for a migrated screen |
 | `entry-blueprint:a11y` | UI components and templates: WCAG 2.2 Level AA |
 | `entry-blueprint:frontend-code-review` | Reviewing front-end code (a PR, diff, branch or named files): skill per file type, severity tiers, what not to flag |
 | `entry-blueprint:azure-devops-pipelines` | Azure DevOps pipeline YAML |
@@ -38,16 +42,24 @@ vertical-slice projects built on the
 | `entry-blueprint:baseline-security-audit` | A Baseline Security audit of the project (19 checks, OWASP Top 10:2025 and ASVS 5.0), optionally creating Jira stories; only when the request names Baseline Security |
 
 The front-end skills are layered so a rule lives in exactly one file:
-`frontend-foundations` is the base every other one points at; `typescript` is
+`frontend-foundations` is the base every code-authoring one points at
+(`browser-verification` is a procedure, not a rule set); `typescript` is
 deliberately framework-free; `angular` carries the framework delta and
-`angular-testing` the spec delta. Comment rules are not front-end only, so they
+`angular-testing` the spec delta. Styling is layered the same way: `frontend-styling` is technology-neutral,
+and each technology — `scss`, `tailwind`, `angular-material` — is described in
+exactly one skill that builds on it. **A project stays on the stack it has**:
+an Angular Material project builds new features with Angular Material, an SCSS
+project writes SCSS, and a project without Tailwind does not get it. Moving to
+native elements, native CSS or Tailwind happens only when the user explicitly
+asks for it and defines the scope. Comment rules are not front-end only, so they
 live in `code-comments`, which the front-end and .NET skills point to. The set
 picks a side in two places —
 `async/await` over single-value Observables, and **Vitest as the standard
 runner** (a repo on Jest/Jasmine/Karma gets migrated, not extended;
 `angular-testing/references/migrate-to-vitest.md` carries the API mapping).
-Repo-specific facts belong in the host project's `CLAUDE.md` or a thin
-per-project skill, not in these shared skills.
+Repo-specific facts belong in the host project's `CLAUDE.md`, a thin
+per-project skill, or the project notes a skill reads
+(`.claude/project-notes/<skill>.md`) — never in these shared skills.
 
 #### Hooks
 
@@ -159,6 +171,13 @@ filling in only what it can verify. A project's choices on the skill's
 project-selectable points go in that file, never in a copy of the skill. The skill body carries the common
 and unit-test rules; integration-test profiles and harness guidance live in its
 `references/integration-tests.md`, loaded only when a task touches them.
+
+`entry-blueprint:generating-e2e-tests` does the same for a Playwright suite:
+it reads the test-id attribute, existing fixtures and helpers, roles, reserved
+test data and accepted deviations from
+**`.claude/project-notes/generating-e2e-tests.md`**, created from its bundled
+[project-notes template](plugins/entry-blueprint/skills/generating-e2e-tests/references/project-notes.template.md)
+the first time it writes tests in a repository. No credential goes in it.
 
 ### statusline
 

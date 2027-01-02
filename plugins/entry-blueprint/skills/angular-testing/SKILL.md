@@ -69,8 +69,7 @@ describe('ProductService', () => {
 ## Setup
 
 - Angular 20+ runs Vitest through the first-party `@angular/build:unit-test`
-  builder — prefer it over a hand-rolled config. (It was introduced as
-  experimental; check what your version supports.) `@analogjs/vitest-angular`
+  builder — prefer it over a hand-rolled config. `@analogjs/vitest-angular`
   is the alternative on older Angular.
 - **Globals are ambient only when the config sets `globals: true`** — Vitest's
   default is `false`. Check the builder options or `vitest.config.ts`; when they
@@ -84,6 +83,15 @@ describe('ProductService', () => {
 
 - Call `TestBed.configureTestingModule` in `beforeEach`; Angular resets the
   TestBed between tests automatically.
+- **Prefer `await fixture.whenStable()` to a run of `fixture.detectChanges()`
+  calls.** It waits for the work Angular tracks — rendering and resources —
+  and in a zoneless test not for a bare timer or a promise nobody awaited. A
+  request through the HTTP testing backend is not tracked either: match and
+  flush it first, then await stability for what it renders. Keep an explicit
+  `detectChanges()` where the fixture does not detect changes by itself.
+- **A component spec asserts what the user sees** — rendered text, state of a
+  control, an emitted output — not a private member. A component shared
+  across features has a spec of its own.
 - Inject mocks with `useValue` providers; retrieve the subject with
   `TestBed.inject(ServiceUnderTest)`.
 - HTTP: `provideHttpClient()` + `provideHttpClientTesting()` in `providers`, then

@@ -29,7 +29,3 @@ this catalogue proves nothing**.
 `.stack-vertical`, `.capitalized`, `.first-letter-capitalized`, `.clickable`,
 `.draggable`, `.forbidden`, `.no-resize`, `.hidden`.
 
-## When it is almost right
-
-If something is *almost* right, extend it in `scss-foundation` (with a test —
-see `scss-unit-tests.md`, beside this file) — do not fork it into a component.

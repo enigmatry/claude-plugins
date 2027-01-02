@@ -1,6 +1,6 @@
 ---
 name: code-comments
-description: When a comment may be written and what it may say, in every file that can hold one — C#, TypeScript, HTML, SCSS, SQL, PowerShell and shell scripts, and build, config and pipeline files (`.csproj`, `.props`, `.targets`, pipeline YAML, `tsconfig`, ESLint config, `.editorconfig`, Dockerfile, Bicep). Use this whenever writing, editing or reviewing any such file, together with the language or tool skill.
+description: When a comment may be written and what it may say, in every file that can hold one — C#, TypeScript, HTML, CSS, SCSS, SQL, PowerShell and shell scripts, and build, config and pipeline files (`.csproj`, `.props`, `.targets`, pipeline YAML, `tsconfig`, ESLint config, `.editorconfig`, Dockerfile, Bicep). Use this whenever writing, editing or reviewing any such file, together with the language or tool skill.
 ---
 
 # Code Comments

@@ -1,6 +1,6 @@
 ---
 name: typescript
-description: Framework-agnostic TypeScript conventions for codebases on TypeScript 5.x+ compiling to ES2022+ as pure ES modules (a required baseline). Use this when writing or reviewing any .ts file in a project on that baseline, with or without a UI framework. Angular-specific patterns live in angular; unit and component specs in angular-testing; Playwright e2e specs in generating-e2e-tests.
+description: Framework-agnostic TypeScript conventions for codebases on TypeScript 5.x+ compiling to ES2022+ as pure ES modules (a required baseline). Use this when writing or reviewing any .ts file in a project on that baseline, with or without a UI framework. Framework, unit-test and end-to-end rules live in their own skills, which build on this one.
 ---
 
 # TypeScript
@@ -10,10 +10,11 @@ description: Framework-agnostic TypeScript conventions for codebases on TypeScri
 > code; `code-comments` owns comments. This file carries the TypeScript delta.
 
 **Scope: the language, nothing above it.** Everything here holds in a Node
-service, a build script or a plain browser bundle as much as in an Angular app.
+service, a build script or a plain browser bundle as much as in a framework app.
 A rule that only makes sense because of a framework — how a component is
 declared, when an Observable is right, which file suffixes the schematics emit —
-belongs to that framework's skill, not this one.
+belongs to that framework's skill, not this one. This file names no framework,
+component library or test runner skill: they point here, never the reverse.
 
 Targets **TypeScript 5.x or later** compiling to an **ES2022** baseline. Use
 native features; never add polyfills. Pure ES modules only — never emit
@@ -24,7 +25,7 @@ native features; never add polyfills. Pure ES modules only — never emit
 - **PascalCase** for classes, interfaces, enums and type aliases;
   **camelCase** for everything else — **including module-level constants**
   (`defaultPageSize`, not `DEFAULT_PAGE_SIZE`). A framework skill may name an
-  exception with its reason — `angular`'s injection tokens.
+  exception with its reason.
 - **No `I` prefix on interfaces.** Rely on descriptive names.
 - **No leading underscore on member names.** Two exceptions, both forced:
   a private backing field for a same-named accessor that carries logic, and an
@@ -43,17 +44,22 @@ per file. The TypeScript delta:
 - **One class per file, one enum per file** — exported or not. A file may also
   declare that class's own input and result types (a request shape and its
   result beside the function that maps between them). **The bound is imports:**
-  anything a second file imports gets its own file.
+  a class, enum, function or constant that a second file imports gets its own
+  file. A type that only accompanies one declaration — its options, its
+  result, an alias of a generated type — stays in that declaration's file even
+  when it is imported along with it.
 - **Which suffixes exist is a framework/tooling question**, not a language one.
-  Take the list from the generator's configuration; for Angular, see `angular`.
-- Unit tests are `<subject>.spec.ts` beside `<subject>.ts`. Playwright e2e
-  specs are the named exception: they test flows, not source files, so they
-  follow the e2e suite's own layout — see `generating-e2e-tests`.
+  Take the list from the generator's configuration, as the framework's skill
+  describes.
+- Unit tests are `<subject>.spec.ts` beside `<subject>.ts`. End-to-end specs
+  are the named exception: they test flows, not source files, so they follow
+  the e2e suite's own layout.
 
 ## Type system
 
 - **No `any`, implicit or explicit.** Use `unknown` plus narrowing.
-- **Allowed casts — the complete list.** These are the only two named exceptions
+- **Allowed casts — the complete list.** `as const` is a const assertion and
+  `satisfies` a check; neither is a cast and neither is restricted. These are the only three named exceptions
   to `frontend-foundations` → *no unchecked `as`*; any other `as` is a finding,
   stated reason or not. Downstream skills reference these — they never broaden
   them.
@@ -64,12 +70,17 @@ per file. The TypeScript delta:
   2. **The private-member cast in a unit or component spec.** A cast to a
      declared type to reach a private member of the class under test —
      permitted only when the logic is complex enough to warrant direct access
-     (`angular-testing` owns the conditions). A Playwright spec — as defined in
-     `generating-e2e-tests` → *What counts as a Playwright spec* — has no class
-     under test and gets nothing from this rule; `generating-e2e-tests` adds no
-     casts of its own.
+     (the unit-testing skill owns the conditions). An end-to-end spec has no
+     class under test and gets nothing from this rule.
+  3. **Typing an `any` a library hands you.** Where a library declares a value
+     as `any` and the value is the library's own (a component test fixture's
+     `nativeElement`), give it the documented type at the point it is read —
+     `fixture.nativeElement as HTMLElement` — so nothing downstream is `any`.
+     Use the library's typed alternative when it has one. Data from outside
+     the program (a parsed JSON body, storage, a message) is not this case: it
+     is `unknown` and is validated, per `frontend-foundations`.
 
-  **Never `as any`** in either form, and never reach for a cast to paper over a
+  **Never `as any`** in any form, and never reach for a cast to paper over a
   type you could narrow.
 - Discriminated unions for state machines and event types.
 - Centralize shared contracts; do not duplicate shapes.
@@ -88,7 +99,10 @@ per file. The TypeScript delta:
 
 ## Class method style
 
-Declare every class method as a **`readonly` arrow-function property**:
+**The project's lint config and existing code decide between arrow-function
+properties and plain methods** — follow whichever the project uses. The rest
+of this section is for a project on arrow-function properties, where every
+class method is declared as a **`readonly` arrow-function property**:
 
 ```ts
 readonly save = (): void => { ... };
@@ -97,11 +111,11 @@ private readonly buildFormModel = (employee: Employee): EmployeeFormModel => { .
 
 This keeps `this` bound when the member is passed as a callback.
 
-**Stay with method syntax only for:**
+**In such a project, method syntax remains only for:**
 
 - **Members a framework calls by name through an interface** — it looks them up
-  on the prototype, so an arrow property is never invoked. (Angular's lifecycle
-  hooks are the case you will meet most; `angular` lists them.)
+  on the prototype, so an arrow property is never invoked. (A UI framework's
+  lifecycle hooks are the case you will meet most.)
 - `constructor` (an ES requirement).
 - Getters/setters, `abstract` or overridable members relying on `super`, and
   functions needing an explicit `this` parameter (e.g. chart formatters).
@@ -112,7 +126,7 @@ Two consequences worth knowing:
   **declare it before any field initializer that calls it**.
 - Arrow properties are **own instance properties, not on the prototype** — so a
   prototype spy (`spyOn(SomeClass.prototype, 'method')`) will not intercept them.
-  Spy on the instance instead; see `angular-testing`.
+  Spy on the instance instead.
 
 ## Async and error handling
 
@@ -120,17 +134,20 @@ Two consequences worth knowing:
 call, in every project, not a per-repo preference.
 
 - Use `async/await`, never `.then` chains.
-- **Never `void` a Promise** to silence `no-floating-promises` — that discards
-  the failure rather than handling it. Always `await` at the call site.
+- **Never `void` a Promise** to silence `no-floating-promises` — it tells the
+  linter the Promise is handled when nothing handles it. The caller neither
+  waits for the work nor sees it fail; the rejection stays unhandled and
+  is left to the runtime — a global handler, or a terminated process — away
+  from the code that could recover.
+  Always `await` at the call site.
 - **Never an empty catch** — not `catch (_) {}`, not `catch (e) { }`. Catch at
   the boundary that can recover or tell the user; see `frontend-foundations`.
-- Guard edge cases early to avoid deep nesting.
 - Route errors through the project's logging/telemetry utility, not bare
   `console.log`.
 
 Where a framework brings its own async primitives — Observables, signals, a
 resource loader — the framework skill owns the boundary between them and
-`await`. For Angular that is `angular` → *RxJS boundary*.
+`await`.
 
 ## Constants and magic numbers
 
@@ -148,8 +165,8 @@ resource loader — the framework skill owns the boundary between them and
   never a deep relative path into another module's internals:
 
 ```ts
-import { createInjectionToken } from '@enigmatry/entry-components/common';   // ✅
-import { createInjectionToken } from '../common/utils/provide-config';        // ❌
+import { createProvider } from '@acme/platform/common';             // ✅
+import { createProvider } from '../common/utils/provide-config';    // ❌
 ```
 
 - **Every symbol a consumer needs is re-exported from the entry point's public
